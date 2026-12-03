@@ -198,10 +198,10 @@ def card(cv, x, y, w, h, item):
 
     tx = x + 8
     tw = w - 16
-    cv.text(kicker, tx, y + 62, 6.0, RED, weight=0.10, maxw=tw)
-    yy = y + 70.5
-    yy += cv.block(headline, tx, yy, 12.4, INK, tw, 3, lh=1.14, weight=0.10) + 3.0
-    cv.block(deck, tx, yy, 6.6, DIM, tw, 3, lh=1.20, weight=0.085)
+    cv.text(kicker, tx, y + 60, 6.2, RED, weight=0.10, maxw=tw)
+    yy = y + 69.0
+    yy += cv.block(headline, tx, yy, 12.6, INK, tw, 3, lh=1.34, weight=0.095) + 3.0
+    cv.block(deck, tx, yy, 6.8, DIM, tw, 3, lh=1.36, weight=0.08)
 
     # The source line and the status chip are pinned to the foot of the card.
     chip_w = font.width(tag, 4.9) + 7.0
@@ -231,9 +231,9 @@ def briefs(cv, y):
 
     cap = brief_cap()
     src_cap = cap * 0.84
-    rows = 7
-    step = 7.4
-    top = y + 13.5
+    rows = 5
+    step = 9.6
+    top = y + 14.5
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
         c = i // rows
         r = i % rows
@@ -245,13 +245,13 @@ def briefs(cv, y):
         cv.text(line, x + 13, ry, cap, INK, maxw=inner, weight=0.08)
 
 
-def excluded(cv, y, h=30):
+def excluded(cv, y, h=34):
     cv.rect(M, y, CW, h, (240, 232, 226))
     cv.rect(M, y, 3.0, h, RED)
-    cv.text(data.EXCLUDED_HEAD, M + 8, y + 5.4, 5.6, RED, weight=0.105)
-    lead = font.width(data.EXCLUDED_HEAD + "  ", 5.6) + 5
-    cv.block(data.EXCLUDED, M + 8 + lead, y + 5.2, 5.2, (94, 58, 54),
-             CW - 18 - lead, 2, lh=1.16, weight=0.08)
+    cv.text(data.EXCLUDED_HEAD, M + 9, y + 4.6, 5.8, RED, weight=0.105)
+    lead = font.width(data.EXCLUDED_HEAD + "  ", 5.8) + 9
+    cv.block(data.EXCLUDED, M + 9 + lead, y + 4.4, 5.2, (94, 58, 54),
+             CW - 20 - lead, 2, lh=1.30, weight=0.08)
 
 
 def footer(cv, y):
@@ -270,5 +270,5 @@ def render(cv):
         card(cv, M + (i % 3) * (COL + GUT), top + (i // 3) * (ch + gap), COL, ch, item)
 
     briefs(cv, 874)
-    excluded(cv, 956, 30)
-    footer(cv, 993)
+    excluded(cv, 954, 34)
+    footer(cv, 998)
