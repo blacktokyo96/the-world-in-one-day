@@ -23,7 +23,8 @@ jobs:
         run: |
           mkdir -p docs
           cp _out/entry.png docs/preview.png
-          if git diff --quiet -- docs/preview.png; then
+          if git ls-files --error-unmatch docs/preview.png >/dev/null 2>&1 \
+             && git diff --quiet -- docs/preview.png; then
             echo "preview unchanged"
             exit 0
           fi
