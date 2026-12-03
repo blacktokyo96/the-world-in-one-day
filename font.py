@@ -4,7 +4,7 @@ scales cleanly from 7 px to 46 px without any font file.
 """
 
 CAP = 6.0
-GAP = 1.35
+GAP = 2.05
 
 G = {}
 

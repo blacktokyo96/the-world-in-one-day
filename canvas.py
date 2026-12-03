@@ -138,7 +138,7 @@ class Canvas:
             x = x - w / 2.0
         s = font.norm(s)
         sc = cap / font.CAP
-        r = max(cap * weight, 0.75) / 2.0
+        r = max(cap * weight, 0.92) / 2.0
         base = top + cap
         cx = x
         gap = font.GAP + tracking

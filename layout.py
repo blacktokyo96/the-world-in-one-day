@@ -1,5 +1,5 @@
-"""Front-page layout: masthead, numbers strip, day timeline, 12 illustrated
-cards, 20 one-line briefs and the date-exclusion strip.
+"""Front-page layout: masthead, numbers strip, day timeline, twelve illustrated
+cards, the brief list and the date-exclusion strip.
 """
 
 import data
@@ -7,9 +7,9 @@ import font
 
 W = 1024
 H = 1024
-M = 14
-CW = W - 2 * M            # 996
-GUT = 8.0
+M = 13
+CW = W - 2 * M            # 998
+GUT = 9.0
 COL = (CW - 2 * GUT) / 3.0
 
 PAPER = (250, 246, 238)
@@ -17,9 +17,9 @@ CARD = (255, 253, 249)
 INK = (26, 30, 38)
 NAVY = (22, 38, 66)
 RED = (170, 40, 38)
-GREY = (118, 122, 130)
-RULE = (198, 193, 183)
-DIM = (86, 90, 98)
+GREY = (116, 120, 128)
+RULE = (200, 195, 185)
+DIM = (80, 84, 92)
 CREAM = (246, 240, 228)
 
 
@@ -27,23 +27,23 @@ def hline(cv, x, y, w, color=RULE, h=1):
     cv.rect(x, y, w, h, color)
 
 
-def chip(cv, x, y, label, fg, bg, cap=4.4, pad=3.2):
+def chip(cv, x, y, label, fg, bg, cap, pad=3.2):
     w = font.width(label, cap) + 2 * pad
     cv.rect(x, y, w, cap + 2 * pad - 0.8, bg)
-    cv.text(label, x + pad, y + pad - 0.6, cap, fg)
+    cv.text(label, x + pad, y + pad - 0.7, cap, fg)
     return w
 
 
 def tag_color(tag):
     if tag == "CONFIRMED":
-        return (34, 88, 62)
+        return (32, 88, 60)
     if tag == "OFFICIAL":
-        return (32, 62, 104)
+        return (30, 60, 104)
     if tag == "REPORTED":
-        return (104, 74, 32)
+        return (102, 72, 30)
     if tag == "CLAIM":
-        return (128, 60, 40)
-    return (72, 54, 96)
+        return (126, 58, 38)
+    return (70, 52, 96)
 
 
 # --------------------------------------------------------------- motifs
@@ -64,11 +64,9 @@ def motif(cv, kind, x, y, w, h):
         cv.disc(x + w * 0.475, y + h * 0.66, h * 0.14, (232, 134, 54))
     elif kind == "chart":
         cv.rect(x, y, w, h, (240, 235, 224))
-        bars = [0.18, 0.24, 0.21, 0.32, 0.37, 0.46, 0.56, 0.72]
-        for i, b in enumerate(bars):
-            bx = x + w * 0.08 + i * w * 0.106
-            cv.rect(bx, y + h - b * h * 0.90 - h * 0.10, w * 0.070, b * h * 0.90,
-                    RED if i >= 6 else (200, 154, 74))
+        for i, b in enumerate([0.18, 0.24, 0.21, 0.32, 0.37, 0.46, 0.56, 0.72]):
+            cv.rect(x + w * 0.08 + i * w * 0.106, y + h - b * h * 0.90 - h * 0.10,
+                    w * 0.070, b * h * 0.90, RED if i >= 6 else (200, 154, 74))
         cv.rect(x + w * 0.06, y + h * 0.13, w * 0.88, 1.4, (152, 60, 52))
         cv.rect(x + w * 0.06, y + h * 0.90, w * 0.88, 1.0, (28, 34, 48))
     elif kind == "train":
@@ -167,118 +165,119 @@ def motif(cv, kind, x, y, w, h):
 
 # --------------------------------------------------------------- blocks
 def masthead(cv):
-    cv.rect(0, 0, W, 26, NAVY)
-    cv.text(data.MASTHEAD_L, M, 8, 7.4, CREAM, weight=0.09)
-    cv.text(data.MASTHEAD_R, W - M, 8.6, 5.4, (208, 200, 186), align="right")
-    cv.text(data.DATE, W / 2.0, 30, font.fit(data.DATE, 46, CW - 20), INK,
-            weight=0.10, align="center")
-    cv.block(data.DECK, W / 2.0, 80, 8.6, (98, 62, 58), CW - 40, 2, lh=1.15,
-             weight=0.075, align="center")
-    hline(cv, M, 106, CW, NAVY, 2)
-    hline(cv, M, 110, CW, NAVY, 1)
+    cv.rect(0, 0, W, 25, NAVY)
+    cv.text(data.MASTHEAD_L, M, 7.5, 7.6, CREAM, weight=0.09)
+    cv.text(data.MASTHEAD_R, W - M, 8.4, 5.6, (206, 198, 184), align="right")
+    cv.text(data.DATE, W / 2.0, 28, font.fit(data.DATE, 44, CW - 24), INK,
+            weight=0.11, align="center")
+    cv.block(data.DECK, W / 2.0, 76, 8.4, (96, 60, 56), CW - 30, 1, lh=1.15,
+             weight=0.08, align="center")
+    hline(cv, M, 100, CW, NAVY, 2)
 
 
-def numbers(cv, y, h=44):
+def numbers(cv, y, h=48):
     cv.rect(M, y, CW, h, NAVY)
     cw = CW / 6.0
     for i, (num, label) in enumerate(data.NUMBERS):
         x = M + i * cw + 8
         if i:
-            cv.rect(M + i * cw, y + 6, 1, h - 12, (74, 88, 114))
-        cv.text(num, x, y + 4, 15, CREAM, weight=0.11)
-        cv.block(label, x, y + 24, 4.1, (208, 202, 190), cw - 14, 2, lh=1.12, weight=0.07)
+            cv.rect(M + i * cw, y + 6, 1, h - 12, (72, 86, 112))
+        cv.text(num, x, y + 4, 16, CREAM, weight=0.115)
+        cv.block(label, x, y + 27, 4.9, (206, 200, 188), cw - 15, 2, lh=1.10,
+                 weight=0.08)
 
 
 def timeline(cv, y):
     cw = CW / 6.0
     for i, (t, place, line) in enumerate(data.TIMELINE):
-        x = M + i * cw + 7
+        x = M + i * cw + 8
         if i:
-            cv.rect(M + i * cw - 4, y, 1, 26, RULE)
-        cv.text(t + " \u00b7 " + place, x, y, 4.9, RED, weight=0.085, maxw=cw - 15)
-        cv.block(line, x, y + 6.8, 4.7, INK, cw - 16, 2, lh=1.14, weight=0.07)
+            cv.rect(M + i * cw - 5, y, 1, 30, RULE)
+        cv.text(t + " \u00b7 " + place, x, y, 5.4, RED, weight=0.085, maxw=cw - 17)
+        cv.block(line, x, y + 8.2, 5.2, INK, cw - 18, 2, lh=1.12, weight=0.08)
 
 
 def card(cv, x, y, w, h, item):
     num, kicker, headline, deck, source, tag, kind = item
-    cv.rect(x, y, w, h, (224, 218, 206))
+    cv.rect(x, y, w, h, (222, 216, 204))
     cv.rect(x + 1, y + 1, w - 2, h - 2, CARD)
-    motif(cv, kind, x + 1, y + 1, w - 2, 58)
-    cv.rect(x + 4, y + 4, 14, 10.4, NAVY)
-    cv.text(str(num), x + 11, y + 5.2, 6.0, CREAM, align="center", weight=0.09)
+    motif(cv, kind, x + 1, y + 1, w - 2, 60)
+    cv.rect(x + 4, y + 4, 15, 10.4, NAVY)
+    cv.text(str(num), x + 11.5, y + 5.0, 6.2, CREAM, align="center", weight=0.09)
 
     tx = x + 8
     tw = w - 16
-    yy = y + 64
-    cv.text(kicker, tx, yy, 5.9, RED, weight=0.09, maxw=tw)
-    yy += 9.0
-    yy += cv.block(headline, tx, yy, 11.6, INK, tw, 2, lh=1.15, weight=0.095) + 2.2
-    yy += cv.block(deck, tx, yy, 5.9, DIM, tw, 3, lh=1.19, weight=0.07) + 3.0
+    yy = y + 65
+    cv.text(kicker, tx, yy, 5.6, RED, weight=0.095, maxw=tw)
+    yy += 8.8
+    yy += cv.block(headline, tx, yy, 12.4, INK, tw, 2, lh=1.14, weight=0.10) + 2.4
+    yy += cv.block(deck, tx, yy, 6.3, DIM, tw, 3, lh=1.20, weight=0.08) + 3.4
     hline(cv, tx, yy, tw, RULE, 1)
-    yy += 3.8
-    chip_w = font.width(tag, 4.4) + 6.8
-    cv.text(source, tx, yy, 4.9, GREY, maxw=tw - chip_w - 5, weight=0.075)
-    chip(cv, x + w - chip_w - 6, yy - 1.8, tag, CREAM, tag_color(tag), cap=4.4)
+    yy += 4.2
+    chip_w = font.width(tag, 4.6) + 6.8
+    cv.text(source, tx, yy, 5.2, GREY, maxw=tw - chip_w - 5, weight=0.08)
+    chip(cv, x + w - chip_w - 6, yy - 1.9, tag, CREAM, tag_color(tag), cap=4.6)
 
 
 def brief_cap():
-    """One size for every brief line, so the columns stay even."""
-    cap = 4.7
+    """One size for every brief line, so the four columns stay even."""
+    cap = 5.0
     for _num, _region, line, src in data.BRIEFS:
-        avail = COL - 16 - font.width(src, cap * 0.86) - 4
+        avail = COL - 15 - font.width(src, cap * 0.84) - 4
         cap = min(cap, font.fit(line, cap, avail))
-        if cap < 4.0:
-            return 4.0
+        if cap < 4.1:
+            return 4.1
     return cap
 
 
 def briefs(cv, y):
     head = "ALSO ON THURSDAY 3 DECEMBER"
-    cv.text(head, M, y, 6.4, INK, weight=0.095)
+    cv.text(head, M, y, 6.6, INK, weight=0.10)
     cv.text(str(len(data.BRIEFS)) + " MORE STORIES",
-            M + font.width(head, 6.4) + 7, y + 0.9, 4.7, GREY)
-    hline(cv, M, y + 9.0, CW, INK, 1)
+            M + font.width(head, 6.6) + 7, y + 1.0, 5.0, GREY, weight=0.08)
+    hline(cv, M, y + 9.6, CW, INK, 1)
 
     cap = brief_cap()
-    rows = 7
-    step = 6.3
-    top = y + 13.0
+    rows = 5
+    step = 7.4
+    top = y + 14.0
+    src_cap = cap * 0.84
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
         c = i // rows
         r = i % rows
         x = M + c * (COL + GUT) + 1
         ry = top + r * step
-        cv.text(str(num), x, ry, cap * 0.97, RED, weight=0.09)
-        cv.text(src, x + COL - 2, ry, cap * 0.86, GREY, align="right", weight=0.07)
-        inner = COL - 16 - font.width(src, cap * 0.86) - 4
-        cv.text(line, x + 13, ry, cap, INK, maxw=inner, weight=0.07)
+        cv.text(str(num), x, ry, cap, RED, weight=0.095)
+        cv.text(src, x + COL - 2, ry + 0.3, src_cap, GREY, align="right", weight=0.075)
+        inner = COL - 17 - font.width(src, src_cap) - 4
+        cv.text(line, x + 13, ry, cap, INK, maxw=inner, weight=0.075)
 
 
 def excluded(cv, y):
-    cv.rect(M, y, CW, 22, (240, 232, 226))
-    cv.rect(M, y, 2.4, 22, RED)
-    cv.text(data.EXCLUDED_HEAD, M + 7, y + 3.8, 4.9, RED, weight=0.095)
-    lead = font.width(data.EXCLUDED_HEAD + " ", 4.9) + 5
-    cv.block(data.EXCLUDED, M + 7 + lead, y + 3.6, 4.5, (98, 62, 58),
-             CW - 14 - lead, 2, lh=1.16, weight=0.07)
+    cv.rect(M, y, CW, 24, (240, 232, 226))
+    cv.rect(M, y, 2.6, 24, RED)
+    cv.text(data.EXCLUDED_HEAD, M + 7, y + 4.0, 5.2, RED, weight=0.10)
+    lead = font.width(data.EXCLUDED_HEAD + "  ", 5.2) + 4
+    cv.block(data.EXCLUDED, M + 7 + lead, y + 3.8, 4.9, (96, 60, 56),
+             CW - 16 - lead, 2, lh=1.16, weight=0.075)
 
 
 def footer(cv, y):
-    cv.block(data.NOTE, M, y, 4.4, DIM, CW, 1, lh=1.16, weight=0.07)
-    cv.block(data.LEGEND, M, y + 11, 4.1, GREY, CW, 1, lh=1.16, weight=0.07)
+    cv.block(data.NOTE, M, y, 4.7, DIM, CW, 1, lh=1.16, weight=0.075)
+    cv.block(data.LEGEND, M, y + 11.5, 4.4, GREY, CW, 1, lh=1.16, weight=0.075)
 
 
 def render(cv):
     masthead(cv)
-    numbers(cv, 116)
-    timeline(cv, 168)
-    hline(cv, M, 200, CW, RULE, 1)
+    numbers(cv, 106)
+    timeline(cv, 160)
+    hline(cv, M, 192, CW, RULE, 1)
 
-    top, bottom, rows, gap = 206.0, 900.0, 4, 8.0
+    top, bottom, rows, gap = 198.0, 870.0, 4, 9.0
     ch = (bottom - top - (rows - 1) * gap) / float(rows)
     for i, item in enumerate(data.CARDS):
         card(cv, M + (i % 3) * (COL + GUT), top + (i // 3) * (ch + gap), COL, ch, item)
 
-    briefs(cv, 905)
-    excluded(cv, 966)
-    footer(cv, 992)
+    briefs(cv, 876)
+    excluded(cv, 922)
+    footer(cv, 950)
