@@ -1,5 +1,6 @@
-"""Front-page layout: masthead, numbers strip, day timeline, twelve illustrated
-cards, the brief list and the date-exclusion strip.
+"""Front-page layout: masthead, numbers strip, twelve illustrated cards, the
+brief list and the date-exclusion strip.  Every block has a fixed budget of
+pixels so nothing can collide.
 """
 
 import data
@@ -29,21 +30,21 @@ def hline(cv, x, y, w, color=RULE, h=1):
 
 def chip(cv, x, y, label, fg, bg, cap, pad=3.2):
     w = font.width(label, cap) + 2 * pad
-    cv.rect(x, y, w, cap + 2 * pad - 0.8, bg)
-    cv.text(label, x + pad, y + pad - 0.7, cap, fg)
+    cv.rect(x, y, w, cap + 2 * pad - 0.9, bg)
+    cv.text(label, x + pad, y + pad - 0.8, cap, fg)
     return w
 
 
 def tag_color(tag):
     if tag == "CONFIRMED":
-        return (32, 88, 60)
+        return (30, 86, 58)
     if tag == "OFFICIAL":
-        return (30, 60, 104)
+        return (28, 58, 102)
     if tag == "REPORTED":
-        return (102, 72, 30)
+        return (100, 70, 28)
     if tag == "CLAIM":
-        return (126, 58, 38)
-    return (70, 52, 96)
+        return (124, 56, 36)
+    return (68, 50, 94)
 
 
 # --------------------------------------------------------------- motifs
@@ -58,8 +59,8 @@ def motif(cv, kind, x, y, w, h):
                            (0.83, 0.12, 0.42)]:
             cv.rect(x + bx * w, y + h - bh * h, bw * w, bh * h, (32, 36, 48))
         for i in range(5):
-            r = (7 + i * 3.4) * h / 54.0
-            cv.disc(cx - w * 0.10 + i * 3.4, y + h * 0.62 - i * 6.4, r, (128, 126, 126))
+            r = (7 + i * 3.4) * h / 66.0
+            cv.disc(cx - w * 0.10 + i * 4.4, y + h * 0.62 - i * 8.2, r, (128, 126, 126))
         cv.rect(x + w * 0.46, y + h * 0.34, w * 0.05, h * 0.66, (22, 26, 36))
         cv.disc(x + w * 0.475, y + h * 0.66, h * 0.14, (232, 134, 54))
     elif kind == "chart":
@@ -67,8 +68,8 @@ def motif(cv, kind, x, y, w, h):
         for i, b in enumerate([0.18, 0.24, 0.21, 0.32, 0.37, 0.46, 0.56, 0.72]):
             cv.rect(x + w * 0.08 + i * w * 0.106, y + h - b * h * 0.90 - h * 0.10,
                     w * 0.070, b * h * 0.90, RED if i >= 6 else (200, 154, 74))
-        cv.rect(x + w * 0.06, y + h * 0.13, w * 0.88, 1.4, (152, 60, 52))
-        cv.rect(x + w * 0.06, y + h * 0.90, w * 0.88, 1.0, (28, 34, 48))
+        cv.rect(x + w * 0.06, y + h * 0.13, w * 0.88, 1.6, (152, 60, 52))
+        cv.rect(x + w * 0.06, y + h * 0.90, w * 0.88, 1.2, (28, 34, 48))
     elif kind == "train":
         cv.rect(x, y, w, h, (220, 228, 236))
         cv.rect(x, y + h * 0.72, w, h * 0.07, (172, 180, 190))
@@ -77,7 +78,7 @@ def motif(cv, kind, x, y, w, h):
             cv.rect(x + w * 0.20 + i * w * 0.115, y + h * 0.33, w * 0.075, h * 0.19, CREAM)
         cv.rect(x + w * 0.16, y + h * 0.68, w * 0.66, h * 0.06, (46, 62, 96))
         for i in range(3):
-            cv.rect(x + w * 0.02, y + h * (0.36 + i * 0.11), w * 0.11, 1.6, (124, 134, 144))
+            cv.rect(x + w * 0.02, y + h * (0.36 + i * 0.11), w * 0.11, 1.8, (124, 134, 144))
     elif kind == "boat":
         cv.rect(x, y, w, h * 0.56, (206, 224, 234))
         cv.rect(x, y + h * 0.56, w, h * 0.44, (46, 86, 116))
@@ -85,19 +86,19 @@ def motif(cv, kind, x, y, w, h):
         cv.poly([(x + w * 0.18, y + h * 0.56), (x + w * 0.80, y + h * 0.56),
                  (x + w * 0.70, y + h * 0.76), (x + w * 0.28, y + h * 0.76)],
                 (236, 238, 240))
-        cv.rect(x + w * 0.47, y + h * 0.36, 2.4, h * 0.20, (60, 66, 78))
+        cv.rect(x + w * 0.47, y + h * 0.36, 2.6, h * 0.20, (60, 66, 78))
         for i in range(3):
             cv.rect(x + w * (0.05 + i * 0.04), y + h * (0.80 + i * 0.06),
-                    w * (0.88 - i * 0.06), 1.4, (152, 192, 216))
+                    w * (0.88 - i * 0.06), 1.6, (152, 192, 216))
     elif kind == "tower":
         cv.rect(x, y, w, h, (232, 226, 214))
         cv.rect(x + w * 0.44, y + h * 0.10, w * 0.15, h * 0.80, (74, 82, 96))
         for i in range(6):
-            cv.rect(x + w * 0.47, y + h * (0.17 + i * 0.11), w * 0.09, 1.2, (212, 210, 202))
+            cv.rect(x + w * 0.47, y + h * (0.17 + i * 0.11), w * 0.09, 1.4, (212, 210, 202))
         cv.rect(x + w * 0.18, y + h * 0.60, w * 0.11, h * 0.30, (122, 126, 134))
         cv.rect(x + w * 0.74, y + h * 0.50, w * 0.14, h * 0.40, (142, 144, 150))
-        cv.seg(x + w * 0.14, y + h * 0.18, x + w * 0.42, y + h * 0.34, 1.3, (198, 94, 62))
-        cv.disc(x + w * 0.44, y + h * 0.34, 3.6, (230, 122, 62))
+        cv.seg(x + w * 0.14, y + h * 0.18, x + w * 0.42, y + h * 0.34, 1.6, (198, 94, 62))
+        cv.disc(x + w * 0.44, y + h * 0.34, 4.2, (230, 122, 62))
     elif kind == "senate":
         cv.rect(x, y, w, h, (240, 235, 224))
         for i in range(6):
@@ -105,8 +106,8 @@ def motif(cv, kind, x, y, w, h):
                     (236, 230, 218))
         cv.poly([(x + w * 0.13, y + h * 0.38), (x + w * 0.50, y + h * 0.12),
                  (x + w * 0.87, y + h * 0.38)], (226, 218, 202))
-        cv.rect(x + w * 0.12, y + h * 0.34, w * 0.76, 2.0, (58, 64, 76))
-        cv.rect(x + w * 0.12, y + h * 0.74, w * 0.76, 2.4, (58, 64, 76))
+        cv.rect(x + w * 0.12, y + h * 0.34, w * 0.76, 2.2, (58, 64, 76))
+        cv.rect(x + w * 0.12, y + h * 0.74, w * 0.76, 2.6, (58, 64, 76))
     elif kind == "tanker":
         cv.rect(x, y, w, h * 0.62, (216, 220, 212))
         cv.rect(x, y + h * 0.62, w, h * 0.38, (38, 62, 78))
@@ -116,14 +117,14 @@ def motif(cv, kind, x, y, w, h):
         cv.rect(x + w * 0.68, y + h * 0.40, w * 0.17, h * 0.22, (238, 240, 242))
         for i in range(3):
             cv.disc(x + w * (0.28 + i * 0.13), y + h * 0.52, h * 0.05, (222, 224, 226))
-        cv.rect(x + w * 0.05, y + h * 0.87, w * 0.90, 1.4, (96, 150, 178))
+        cv.rect(x + w * 0.05, y + h * 0.87, w * 0.90, 1.6, (96, 150, 178))
     elif kind == "church":
         cv.rect(x, y, w, h, (228, 222, 208))
         cv.rect(x + w * 0.30, y + h * 0.42, w * 0.40, h * 0.48, (234, 228, 214))
         cv.poly([(x + w * 0.26, y + h * 0.42), (x + w * 0.50, y + h * 0.18),
                  (x + w * 0.74, y + h * 0.42)], (198, 176, 148))
         cv.rect(x + w * 0.478, y + h * 0.04, w * 0.045, h * 0.16, (88, 82, 74))
-        cv.rect(x + w * 0.425, y + h * 0.09, w * 0.15, 2.2, (88, 82, 74))
+        cv.rect(x + w * 0.425, y + h * 0.09, w * 0.15, 2.4, (88, 82, 74))
         cv.rect(x + w * 0.465, y + h * 0.54, w * 0.07, h * 0.36, (110, 92, 74))
         cv.poly([(x + w * 0.08, y + h * 0.90), (x + w * 0.17, y + h * 0.58),
                  (x + w * 0.26, y + h * 0.90)], (204, 98, 56))
@@ -133,16 +134,16 @@ def motif(cv, kind, x, y, w, h):
         cv.rect(x + w * 0.5 - h * 0.34, y + h * 0.58, h * 0.68, h * 0.22, (74, 88, 62))
         cv.rect(x + w * 0.32, y + h * 0.78, w * 0.36, h * 0.08, (46, 56, 38))
         for i in range(3):
-            cv.rect(x + w * (0.24 + i * 0.21), y + h * 0.30, 1.6, h * 0.12, (124, 138, 108))
+            cv.rect(x + w * (0.24 + i * 0.21), y + h * 0.30, 1.8, h * 0.12, (124, 138, 108))
     elif kind == "planet":
         cv.rect(x, y, w, h, (16, 20, 34))
         cv.disc(x + w * 0.46, y + h * 0.50, h * 0.25, (104, 162, 208))
         cv.disc(x + w * 0.39, y + h * 0.43, h * 0.10, (148, 192, 224))
-        cv.seg(x + w * 0.14, y + h * 0.68, x + w * 0.80, y + h * 0.34, 1.2, (188, 206, 232))
-        for sx, sy, sr in [(0.10, 0.20, 1.3), (0.86, 0.18, 1.6), (0.72, 0.82, 1.2),
-                           (0.26, 0.86, 1.4), (0.92, 0.58, 1.1)]:
+        cv.seg(x + w * 0.14, y + h * 0.68, x + w * 0.80, y + h * 0.34, 1.4, (188, 206, 232))
+        for sx, sy, sr in [(0.10, 0.20, 1.6), (0.86, 0.18, 2.0), (0.72, 0.82, 1.5),
+                           (0.26, 0.86, 1.7), (0.92, 0.58, 1.3)]:
             cv.disc(x + sx * w, y + sy * h, sr, (226, 232, 244))
-        cv.disc(x + w * 0.30, y + h * 0.72, 2.6, (240, 176, 96))
+        cv.disc(x + w * 0.30, y + h * 0.72, 3.0, (240, 176, 96))
     elif kind == "hunger":
         cv.rect(x, y, w, h, (234, 220, 194))
         cv.poly([(x + w * 0.22, y + h * 0.54), (x + w * 0.78, y + h * 0.54),
@@ -151,8 +152,8 @@ def motif(cv, kind, x, y, w, h):
         cv.rect(x + w * 0.17, y + h * 0.49, w * 0.66, h * 0.07, (140, 96, 56))
         for i in range(7):
             sx = x + w * (0.30 + i * 0.065)
-            cv.seg(sx, y + h * 0.44, sx + w * 0.035, y + h * 0.16, 1.3, (152, 122, 62))
-            cv.disc(sx - w * 0.005, y + h * 0.16, 2.3, (200, 166, 86))
+            cv.seg(sx, y + h * 0.44, sx + w * 0.035, y + h * 0.16, 1.6, (152, 122, 62))
+            cv.disc(sx - w * 0.005, y + h * 0.16, 2.7, (200, 166, 86))
     else:  # jets
         cv.rect(x, y, w, h, (198, 214, 228))
         for i in range(2):
@@ -160,124 +161,112 @@ def motif(cv, kind, x, y, w, h):
             oy = y + h * (0.26 + i * 0.28)
             cv.poly([(ox, oy), (ox + w * 0.28, oy + h * 0.10),
                      (ox + w * 0.02, oy + h * 0.16)], (52, 62, 78))
-            cv.rect(ox - w * 0.22, oy + h * 0.12, w * 0.24, 1.5, (152, 170, 188))
+            cv.rect(ox - w * 0.22, oy + h * 0.12, w * 0.24, 1.8, (152, 170, 188))
 
 
 # --------------------------------------------------------------- blocks
 def masthead(cv):
     cv.rect(0, 0, W, 25, NAVY)
-    cv.text(data.MASTHEAD_L, M, 7.5, 7.6, CREAM, weight=0.09)
-    cv.text(data.MASTHEAD_R, W - M, 8.4, 5.6, (206, 198, 184), align="right")
-    cv.text(data.DATE, W / 2.0, 28, font.fit(data.DATE, 44, CW - 24), INK,
-            weight=0.11, align="center")
-    cv.block(data.DECK, W / 2.0, 76, 8.4, (96, 60, 56), CW - 30, 1, lh=1.15,
-             weight=0.08, align="center")
-    hline(cv, M, 100, CW, NAVY, 2)
+    cv.text(data.MASTHEAD_L, M, 7.6, 7.8, CREAM, weight=0.09)
+    cv.text(data.MASTHEAD_R, W - M, 8.4, 5.8, (204, 196, 182), align="right")
+    cv.text(data.DATE, W / 2.0, 27, font.fit(data.DATE, 43, CW - 24), INK,
+            weight=0.115, align="center")
+    cv.block(data.DECK, W / 2.0, 75, 8.6, (96, 60, 56), CW - 30, 1, lh=1.15,
+             weight=0.085, align="center")
+    hline(cv, M, 99, CW, NAVY, 2)
 
 
-def numbers(cv, y, h=48):
+def numbers(cv, y, h=54):
     cv.rect(M, y, CW, h, NAVY)
     cw = CW / 6.0
     for i, (num, label) in enumerate(data.NUMBERS):
-        x = M + i * cw + 8
+        x = M + i * cw + 9
         if i:
-            cv.rect(M + i * cw, y + 6, 1, h - 12, (72, 86, 112))
-        cv.text(num, x, y + 4, 16, CREAM, weight=0.115)
-        cv.block(label, x, y + 27, 4.9, (206, 200, 188), cw - 15, 2, lh=1.10,
-                 weight=0.08)
-
-
-def timeline(cv, y):
-    cw = CW / 6.0
-    for i, (t, place, line) in enumerate(data.TIMELINE):
-        x = M + i * cw + 8
-        if i:
-            cv.rect(M + i * cw - 5, y, 1, 30, RULE)
-        cv.text(t + " \u00b7 " + place, x, y, 5.4, RED, weight=0.085, maxw=cw - 17)
-        cv.block(line, x, y + 8.2, 5.2, INK, cw - 18, 2, lh=1.12, weight=0.08)
+            cv.rect(M + i * cw, y + 6, 1, h - 12, (70, 84, 110))
+        cv.text(num, x, y + 5, 17, CREAM, weight=0.12)
+        cv.block(label, x, y + 29, 5.3, (204, 198, 186), cw - 16, 2, lh=1.12,
+                 weight=0.085)
 
 
 def card(cv, x, y, w, h, item):
     num, kicker, headline, deck, source, tag, kind = item
     cv.rect(x, y, w, h, (222, 216, 204))
     cv.rect(x + 1, y + 1, w - 2, h - 2, CARD)
-    motif(cv, kind, x + 1, y + 1, w - 2, 60)
-    cv.rect(x + 4, y + 4, 15, 10.4, NAVY)
-    cv.text(str(num), x + 11.5, y + 5.0, 6.2, CREAM, align="center", weight=0.09)
+    motif(cv, kind, x + 1, y + 1, w - 2, 66)
+    cv.rect(x + 4, y + 4, 16, 11, NAVY)
+    cv.text(str(num), x + 12, y + 5.4, 6.6, CREAM, align="center", weight=0.09)
 
     tx = x + 8
     tw = w - 16
-    yy = y + 65
-    cv.text(kicker, tx, yy, 5.6, RED, weight=0.095, maxw=tw)
-    yy += 8.8
-    yy += cv.block(headline, tx, yy, 12.4, INK, tw, 2, lh=1.14, weight=0.10) + 2.4
-    yy += cv.block(deck, tx, yy, 6.3, DIM, tw, 3, lh=1.20, weight=0.08) + 3.4
+    yy = y + 71
+    cv.text(kicker, tx, yy, 6.2, RED, weight=0.10, maxw=tw)
+    yy += 9.5
+    yy += cv.block(headline, tx, yy, 13.0, INK, tw, 3, lh=1.13, weight=0.10) + 2.6
+    yy += cv.block(deck, tx, yy, 6.9, DIM, tw, 3, lh=1.20, weight=0.085) + 3.2
     hline(cv, tx, yy, tw, RULE, 1)
     yy += 4.2
-    chip_w = font.width(tag, 4.6) + 6.8
-    cv.text(source, tx, yy, 5.2, GREY, maxw=tw - chip_w - 5, weight=0.08)
-    chip(cv, x + w - chip_w - 6, yy - 1.9, tag, CREAM, tag_color(tag), cap=4.6)
+    chip_w = font.width(tag, 4.9) + 7.0
+    cv.text(source, tx, yy, 5.5, GREY, maxw=tw - chip_w - 5, weight=0.085)
+    chip(cv, x + w - chip_w - 6, yy - 2.0, tag, CREAM, tag_color(tag), cap=4.9)
 
 
 def brief_cap():
-    """One size for every brief line, so the four columns stay even."""
-    cap = 5.0
+    """One size for every brief line, so the three columns stay even."""
+    cap = 7.0
     for _num, _region, line, src in data.BRIEFS:
-        avail = COL - 15 - font.width(src, cap * 0.84) - 4
+        avail = COL - 17 - font.width(src, cap * 0.84) - 5
         cap = min(cap, font.fit(line, cap, avail))
-        if cap < 4.1:
-            return 4.1
+        if cap < 5.0:
+            return 5.0
     return cap
 
 
 def briefs(cv, y):
     head = "ALSO ON THURSDAY 3 DECEMBER"
-    cv.text(head, M, y, 6.6, INK, weight=0.10)
+    cv.text(head, M, y, 7.2, INK, weight=0.105)
     cv.text(str(len(data.BRIEFS)) + " MORE STORIES",
-            M + font.width(head, 6.6) + 7, y + 1.0, 5.0, GREY, weight=0.08)
-    hline(cv, M, y + 9.6, CW, INK, 1)
+            M + font.width(head, 7.2) + 8, y + 1.2, 5.4, GREY, weight=0.085)
+    hline(cv, M, y + 10.4, CW, INK, 1)
 
     cap = brief_cap()
-    rows = 5
-    step = 7.4
-    top = y + 14.0
+    rows = 7
+    step = 9.2
+    top = y + 15.5
     src_cap = cap * 0.84
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
         c = i // rows
         r = i % rows
         x = M + c * (COL + GUT) + 1
         ry = top + r * step
-        cv.text(str(num), x, ry, cap, RED, weight=0.095)
-        cv.text(src, x + COL - 2, ry + 0.3, src_cap, GREY, align="right", weight=0.075)
-        inner = COL - 17 - font.width(src, src_cap) - 4
-        cv.text(line, x + 13, ry, cap, INK, maxw=inner, weight=0.075)
+        cv.text(str(num), x, ry + 0.4, cap * 0.92, RED, weight=0.10)
+        cv.text(src, x + COL - 2, ry + 0.7, src_cap, GREY, align="right", weight=0.08)
+        inner = COL - 19 - font.width(src, src_cap) - 5
+        cv.text(line, x + 15, ry, cap, INK, maxw=inner, weight=0.08)
 
 
-def excluded(cv, y):
-    cv.rect(M, y, CW, 24, (240, 232, 226))
-    cv.rect(M, y, 2.6, 24, RED)
-    cv.text(data.EXCLUDED_HEAD, M + 7, y + 4.0, 5.2, RED, weight=0.10)
-    lead = font.width(data.EXCLUDED_HEAD + "  ", 5.2) + 4
-    cv.block(data.EXCLUDED, M + 7 + lead, y + 3.8, 4.9, (96, 60, 56),
-             CW - 16 - lead, 2, lh=1.16, weight=0.075)
+def excluded(cv, y, h=30):
+    cv.rect(M, y, CW, h, (240, 232, 226))
+    cv.rect(M, y, 3.0, h, RED)
+    cv.text(data.EXCLUDED_HEAD, M + 8, y + 5.4, 5.6, RED, weight=0.105)
+    lead = font.width(data.EXCLUDED_HEAD + "  ", 5.6) + 5
+    cv.block(data.EXCLUDED, M + 8 + lead, y + 5.2, 5.2, (94, 58, 54),
+             CW - 18 - lead, 2, lh=1.16, weight=0.08)
 
 
 def footer(cv, y):
-    cv.block(data.NOTE, M, y, 4.7, DIM, CW, 1, lh=1.16, weight=0.075)
-    cv.block(data.LEGEND, M, y + 11.5, 4.4, GREY, CW, 1, lh=1.16, weight=0.075)
+    cv.block(data.NOTE, M, y, 5.0, DIM, CW, 1, lh=1.16, weight=0.08)
+    cv.block(data.LEGEND, M, y + 12.5, 4.7, GREY, CW, 1, lh=1.16, weight=0.08)
 
 
 def render(cv):
     masthead(cv)
-    numbers(cv, 106)
-    timeline(cv, 160)
-    hline(cv, M, 192, CW, RULE, 1)
+    numbers(cv, 103)
 
-    top, bottom, rows, gap = 198.0, 870.0, 4, 9.0
+    top, bottom, rows, gap = 163.0, 806.0, 4, 9.0
     ch = (bottom - top - (rows - 1) * gap) / float(rows)
     for i, item in enumerate(data.CARDS):
         card(cv, M + (i % 3) * (COL + GUT), top + (i // 3) * (ch + gap), COL, ch, item)
 
-    briefs(cv, 876)
-    excluded(cv, 922)
-    footer(cv, 950)
+    briefs(cv, 814)
+    excluded(cv, 893)
+    footer(cv, 936)
