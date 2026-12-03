@@ -12,6 +12,8 @@ class Canvas:
         self.w = w
         self.h = h
         self.px = bytearray(bg * (w * h))
+        self.boxes = []      # (x0, y0, x1, y1) of every text block's allowance
+        self.overruns = []   # text that ran past the box it was given
 
     # ---------------------------------------------------------------- pixels
     def blend(self, x, y, col, a):
@@ -153,14 +155,22 @@ class Canvas:
 
     def block(self, s, x, top, cap, col, maxw, maxlines, lh=1.22, weight=0.085,
               align="left"):
-        """Wrap to maxlines, shrinking the size until it fits.  Returns height."""
+        """Wrap to maxlines, shrinking the size until it fits.  Returns the exact
+        height the block occupies, so the next block can be placed beneath it."""
         lines, cap = font.fit_block(s, cap, maxw, maxlines)
         step = cap * lh
         y = top
         for line in lines:
-            self.text(line, x, y, cap, col, weight=weight, align=align, maxw=maxw)
+            self.text(line, x, y, cap, col, weight=weight, align=align)
             y += step
-        return y - top
+        if not lines:
+            return 0.0
+        height = (len(lines) - 1) * step + cap
+        if maxw is not None and lines:
+            widest = max(font.width(line, font.fit(line, cap, maxw)) for line in lines)
+            if widest > maxw + 0.5:
+                self.overruns.append((s[:38], widest, maxw))
+        return height
 
 
 def write_png(path, w, h, px):

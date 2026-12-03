@@ -25,7 +25,7 @@ def render_bytes():
     os.chmod(out, 0o644)
     with open(out, "rb") as fh:
         blob = fh.read()
-    return blob
+    return blob, cv.overruns
 
 
 def png_size(blob):
@@ -36,16 +36,19 @@ def png_size(blob):
 
 
 def main():
-    a = render_bytes()
-    b = render_bytes()
+    a, overruns_a = render_bytes()
+    b, _ = render_bytes()
     w, h, depth, colour = png_size(a)
     print("bytes      :", len(a))
     print("size       :", w, "x", h, "depth", depth, "colour-type", colour)
     print("sha256     :", hashlib.sha256(a).hexdigest())
     print("determinism:", "identical" if a == b else "DIFFERENT BYTES")
     print("stories    :", len(data.CARDS) + len(data.BRIEFS))
+    print("overruns   :", len(overruns_a))
+    for text, widest, allowed in overruns_a:
+        print("   too wide:", repr(text), round(widest, 1), ">", round(allowed, 1))
     ok = (a == b and w <= 1024 and h <= 1024 and len(a) <= 1048576
-          and colour == 2 and depth == 8)
+          and colour == 2 and depth == 8 and not overruns_a)
     print("gate       :", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

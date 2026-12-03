@@ -192,22 +192,23 @@ def card(cv, x, y, w, h, item):
     num, kicker, headline, deck, source, tag, kind = item
     cv.rect(x, y, w, h, (222, 216, 204))
     cv.rect(x + 1, y + 1, w - 2, h - 2, CARD)
-    motif(cv, kind, x + 1, y + 1, w - 2, 66)
+    motif(cv, kind, x + 1, y + 1, w - 2, 58)
     cv.rect(x + 4, y + 4, 16, 11, NAVY)
     cv.text(str(num), x + 12, y + 5.4, 6.6, CREAM, align="center", weight=0.09)
 
     tx = x + 8
     tw = w - 16
-    yy = y + 71
-    cv.text(kicker, tx, yy, 6.2, RED, weight=0.10, maxw=tw)
-    yy += 9.5
-    yy += cv.block(headline, tx, yy, 13.0, INK, tw, 3, lh=1.13, weight=0.10) + 2.6
-    yy += cv.block(deck, tx, yy, 6.9, DIM, tw, 3, lh=1.20, weight=0.085) + 3.2
-    hline(cv, tx, yy, tw, RULE, 1)
-    yy += 4.2
+    cv.text(kicker, tx, y + 62, 6.0, RED, weight=0.10, maxw=tw)
+    yy = y + 70.5
+    yy += cv.block(headline, tx, yy, 12.4, INK, tw, 3, lh=1.14, weight=0.10) + 3.0
+    cv.block(deck, tx, yy, 6.6, DIM, tw, 3, lh=1.20, weight=0.085)
+
+    # The source line and the status chip are pinned to the foot of the card.
     chip_w = font.width(tag, 4.9) + 7.0
-    cv.text(source, tx, yy, 5.5, GREY, maxw=tw - chip_w - 5, weight=0.085)
-    chip(cv, x + w - chip_w - 6, yy - 2.0, tag, CREAM, tag_color(tag), cap=4.9)
+    fy = y + h - 14
+    hline(cv, tx, fy - 5.0, tw, RULE, 1)
+    cv.text(source, tx, fy, 5.5, GREY, maxw=tw - chip_w - 5, weight=0.085)
+    chip(cv, x + w - chip_w - 6, fy - 2.0, tag, CREAM, tag_color(tag), cap=4.9)
 
 
 def brief_cap():
@@ -230,7 +231,7 @@ def briefs(cv, y):
 
     cap = brief_cap()
     src_cap = cap * 0.84
-    rows = 5
+    rows = 7
     step = 7.4
     top = y + 13.5
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
