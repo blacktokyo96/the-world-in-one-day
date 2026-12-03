@@ -211,37 +211,37 @@ def card(cv, x, y, w, h, item):
 
 
 def brief_cap():
-    """One size for every brief line, so the three columns stay even."""
-    cap = 7.0
+    """One size for every brief line, so the columns stay even."""
+    cap = 5.4
     for _num, _region, line, src in data.BRIEFS:
-        avail = COL - 17 - font.width(src, cap * 0.84) - 5
+        avail = COL - 18 - font.width(src, cap * 0.84) - 5
         cap = min(cap, font.fit(line, cap, avail))
-        if cap < 5.0:
-            return 5.0
+        if cap < 4.4:
+            return 4.4
     return cap
 
 
 def briefs(cv, y):
     head = "ALSO ON THURSDAY 3 DECEMBER"
-    cv.text(head, M, y, 7.2, INK, weight=0.105)
+    cv.text(head, M, y, 6.4, INK, weight=0.105)
     cv.text(str(len(data.BRIEFS)) + " MORE STORIES",
-            M + font.width(head, 7.2) + 8, y + 1.2, 5.4, GREY, weight=0.085)
-    hline(cv, M, y + 10.4, CW, INK, 1)
+            M + font.width(head, 6.4) + 7, y + 1.0, 5.0, GREY, weight=0.085)
+    hline(cv, M, y + 9.4, CW, INK, 1)
 
     cap = brief_cap()
-    rows = 7
-    step = 9.2
-    top = y + 15.5
     src_cap = cap * 0.84
+    rows = 5
+    step = 7.4
+    top = y + 13.5
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
         c = i // rows
         r = i % rows
         x = M + c * (COL + GUT) + 1
         ry = top + r * step
-        cv.text(str(num), x, ry + 0.4, cap * 0.92, RED, weight=0.10)
-        cv.text(src, x + COL - 2, ry + 0.7, src_cap, GREY, align="right", weight=0.08)
-        inner = COL - 19 - font.width(src, src_cap) - 5
-        cv.text(line, x + 15, ry, cap, INK, maxw=inner, weight=0.08)
+        cv.text(str(num), x, ry + 0.3, cap * 0.92, RED, weight=0.10)
+        cv.text(src, x + COL - 2, ry + 0.6, src_cap, GREY, align="right", weight=0.08)
+        inner = COL - 18 - font.width(src, src_cap) - 5
+        cv.text(line, x + 13, ry, cap, INK, maxw=inner, weight=0.08)
 
 
 def excluded(cv, y, h=30):
@@ -254,19 +254,20 @@ def excluded(cv, y, h=30):
 
 
 def footer(cv, y):
-    cv.block(data.NOTE, M, y, 5.0, DIM, CW, 1, lh=1.16, weight=0.08)
-    cv.block(data.LEGEND, M, y + 12.5, 4.7, GREY, CW, 1, lh=1.16, weight=0.08)
+    cv.block(data.NOTE, M, y, 4.6, DIM, CW, 1, lh=1.16, weight=0.08)
+    cv.block(data.LEGEND, M, y + 11.5, 4.3, GREY, CW, 1, lh=1.16, weight=0.08)
 
 
 def render(cv):
     masthead(cv)
-    numbers(cv, 103)
+    numbers(cv, 103, 52)
 
-    top, bottom, rows, gap = 163.0, 806.0, 4, 9.0
+    # 163..866: four rows of three cards, 8 px apart
+    top, bottom, rows, gap = 163.0, 866.0, 4, 8.0
     ch = (bottom - top - (rows - 1) * gap) / float(rows)
     for i, item in enumerate(data.CARDS):
         card(cv, M + (i % 3) * (COL + GUT), top + (i // 3) * (ch + gap), COL, ch, item)
 
-    briefs(cv, 814)
-    excluded(cv, 893)
-    footer(cv, 936)
+    briefs(cv, 874)
+    excluded(cv, 956, 30)
+    footer(cv, 993)
