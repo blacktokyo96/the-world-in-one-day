@@ -203,17 +203,17 @@ def card(cv, x, y, w, h, item):
     num, kicker, headline, deck, source, tag, kind = item
     cv.rect(x, y, w, h, (224, 218, 206))
     cv.rect(x + 1, y + 1, w - 2, h - 2, CARD)
-    motif(cv, kind, x + 1, y + 1, w - 2, 62)
+    motif(cv, kind, x + 1, y + 1, w - 2, 58)
     cv.rect(x + 4, y + 4, 14, 10.4, NAVY)
     cv.text(str(num), x + 11, y + 5.2, 6.0, CREAM, align="center", weight=0.09)
 
     tx = x + 8
     tw = w - 16
-    yy = y + 68
-    cv.text(kicker, tx, yy, 6.0, RED, weight=0.09, maxw=tw)
-    yy += 9.2
-    yy += cv.block(headline, tx, yy, 12.0, INK, tw, 3, lh=1.15, weight=0.095) + 2.2
-    yy += cv.block(deck, tx, yy, 6.0, DIM, tw, 3, lh=1.19, weight=0.07) + 3.0
+    yy = y + 64
+    cv.text(kicker, tx, yy, 5.9, RED, weight=0.09, maxw=tw)
+    yy += 9.0
+    yy += cv.block(headline, tx, yy, 11.6, INK, tw, 2, lh=1.15, weight=0.095) + 2.2
+    yy += cv.block(deck, tx, yy, 5.9, DIM, tw, 3, lh=1.19, weight=0.07) + 3.0
     hline(cv, tx, yy, tw, RULE, 1)
     yy += 3.8
     chip_w = font.width(tag, 4.4) + 6.8
@@ -274,11 +274,11 @@ def render(cv):
     timeline(cv, 168)
     hline(cv, M, 200, CW, RULE, 1)
 
-    top, bottom, rows, gap = 206.0, 906.0, 4, 8.0
+    top, bottom, rows, gap = 206.0, 900.0, 4, 8.0
     ch = (bottom - top - (rows - 1) * gap) / float(rows)
     for i, item in enumerate(data.CARDS):
         card(cv, M + (i % 3) * (COL + GUT), top + (i // 3) * (ch + gap), COL, ch, item)
 
-    briefs(cv, 911)
+    briefs(cv, 905)
     excluded(cv, 966)
     footer(cv, 992)

@@ -148,10 +148,17 @@ def wrap(text, cap, maxw):
 
 
 def fit_block(text, cap, maxw, maxlines):
-    """Wrap at cap, shrinking until it fits maxlines (never below 55 % of cap)."""
+    """Wrap at cap, shrinking until it fits maxlines.  Never returns more lines
+    than asked for: the last one is cut with an ellipsis, so nothing can spill
+    out of its box."""
     c = cap
-    while True:
-        lines = wrap(text, c, maxw)
-        if len(lines) <= maxlines or c <= cap * 0.55:
-            return lines, c
+    while len(wrap(text, c, maxw)) > maxlines and c > cap * 0.55:
         c *= 0.96
+    lines = wrap(text, c, maxw)
+    if len(lines) > maxlines:
+        lines = lines[:maxlines]
+        last = lines[-1]
+        while last and width(last + " \u2026", c) > maxw:
+            last = last.rsplit(" ", 1)[0] if " " in last else ""
+        lines[-1] = (last + " \u2026").strip()
+    return lines, c
