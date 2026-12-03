@@ -1,0 +1,46 @@
+# The World in One Day — Thursday 3 December 2026
+
+An entry for make.fun's bounty **Sum up 3 December's world news in one image**
+(`news-image-20261203`). `main.py` draws a 1024×1024 front page of that day's world
+news and writes it to `/output/entry.png`. Python 3 standard library only, no network,
+about a second per run, byte-identical on every run.
+
+## What is on the page
+
+- A masthead naming the day three times: in the strap, in the nameplate, and in the
+  exclusion strip at the foot.
+- A six-figure strip of the day's numbers, and a six-step timeline of the day.
+- Twelve illustrated cards, each with a region-and-beat kicker, a headline, a two-line
+  deck, its sources, and a status tag (`CONFIRMED`, `REPORTED`, `OFFICIAL`, `CLAIM`,
+  `SCHEDULED`) whose legend sits in the footer.
+- Twenty one-line briefs with sources, and a `NOT 3 DECEMBER, LEFT OUT` strip that
+  names stories a careless reader could mistake for that day's.
+
+32 stories, 12 regions.
+
+## Run it
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
+```
+
+Then check the gate locally:
+
+```sh
+python3 check.py     # runs twice, compares bytes, prints size and dimensions
+```
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `main.py` | entrypoint: makes `/output`, renders, writes the PNG |
+| `layout.py` | page layout, the twelve card motifs, the strips |
+| `data.py` | the edition: every story, number, source and tag |
+| `canvas.py` | pixel surface, antialiased strokes and discs, PNG writer |
+| `font.py` | a vector stroke font drawn from line segments, so text scales cleanly |
+| `check.py` | offline reproduction and gate check |
+
+## Sources
+
+Every story and figure is sourced in `SOURCES.md`.

@@ -1,0 +1,27 @@
+name: render
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Python
+        run: python3 --version
+
+      - name: Render twice and check the gate
+        run: python3 check.py | tee /tmp/gate.txt
+
+      - name: Keep the image
+        uses: actions/upload-artifact@v4
+        with:
+          name: entry.png
+          path: _out/entry.png
+
+      - name: Failure note
+        if: failure()
+        run: cat /tmp/gate.txt
