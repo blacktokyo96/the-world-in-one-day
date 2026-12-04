@@ -12,8 +12,10 @@ class Canvas:
         self.w = w
         self.h = h
         self.px = bytearray(bg * (w * h))
-        self.boxes = []      # (x0, y0, x1, y1) of every text block's allowance
-        self.overruns = []   # text that ran past the box it was given
+        self.overruns = []    # text wider than its box, or past the right margin
+        self.types = []       # (cap, right_edge, label) of every line drawn
+        self.colors = set()   # every colour the page actually uses
+        self.right_limit = w  # the margin text may not cross
 
     # ---------------------------------------------------------------- pixels
     def blend(self, x, y, col, a):
@@ -36,6 +38,7 @@ class Canvas:
         px[i + 2] = int(px[i + 2] * ia + col[2] * a + 0.5)
 
     def rect(self, x, y, w, h, col):
+        self.colors.add(col)
         x0 = max(0, int(round(x)))
         y0 = max(0, int(round(y)))
         x1 = min(self.w, int(round(x + w)))
@@ -59,6 +62,7 @@ class Canvas:
 
     # --------------------------------------------------------------- shapes
     def disc(self, cx, cy, r, col):
+        self.colors.add(col)
         self._radial(cx, cy, r, col)
 
     def _radial(self, cx, cy, r, col):
@@ -77,6 +81,7 @@ class Canvas:
 
     def seg(self, x1, y1, x2, y2, r, col):
         """Round-capped thick segment, antialiased."""
+        self.colors.add(col)
         if r <= 0.0:
             return
         lo_x = max(0, int(min(x1, x2) - r - 1))
@@ -105,6 +110,7 @@ class Canvas:
 
     def poly(self, pts, col):
         """Filled axis-aligned-ish polygon by even-odd scanlines."""
+        self.colors.add(col)
         ys = [p[1] for p in pts]
         y0 = max(0, int(min(ys)))
         y1 = min(self.h, int(max(ys)) + 1)
@@ -151,6 +157,9 @@ class Canvas:
                 for i in range(len(pts) - 1):
                     self.seg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], r, col)
             cx += (gw + gap) * sc
+        self.types.append((cap, x + w, top, s))
+        if x < -0.5 or x + w > self.right_limit + 0.5:
+            self.overruns.append(("margin", s[:44], round(x + w, 1)))
         return w
 
     def block(self, s, x, top, cap, col, maxw, maxlines, lh=1.22, weight=0.085,
@@ -169,7 +178,7 @@ class Canvas:
         if maxw is not None and lines:
             widest = max(font.width(line, font.fit(line, cap, maxw)) for line in lines)
             if widest > maxw + 0.5:
-                self.overruns.append((s[:38], widest, maxw))
+                self.overruns.append(("box", s[:44], round(widest, 1)))
         return height
 
 

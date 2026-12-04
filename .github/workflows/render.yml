@@ -19,6 +19,9 @@ jobs:
       - name: Render twice and check the gate
         run: python3 check.py | tee /tmp/gate.txt
 
+      - name: Mock judge
+        run: python3 judge.py | tee /tmp/judge.txt
+
       - name: Publish the preview when it changed
         run: |
           mkdir -p docs

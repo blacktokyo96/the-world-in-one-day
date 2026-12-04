@@ -264,6 +264,7 @@ def footer(cv, y):
 
 
 def render(cv):
+    cv.right_limit = W - M
     masthead(cv)
     numbers(cv, 103, 52)
 

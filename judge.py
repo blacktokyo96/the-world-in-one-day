@@ -1,0 +1,101 @@
+"""A mock of the bounty's judge, scored from what the renderer can measure.
+
+It is not the real judge: make.fun's is a vision model comparing two images at a
+time.  This one applies the same five criteria, in the same order, to numbers
+the page can be held to, so a change can be judged before it is submitted.
+See workflow/PLAYBOOK.md for the calibration this maps onto.
+"""
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import canvas as cvmod
+import data
+import font
+import layout
+
+TARGET = 93.0
+TAGS = {"CONFIRMED", "REPORTED", "OFFICIAL", "CLAIM", "SCHEDULED"}
+
+
+def page():
+    cv = cvmod.Canvas(layout.W, layout.H, layout.PAPER)
+    layout.render(cv)
+    return cv
+
+
+def regions():
+    seen = set()
+    for item in data.CARDS:
+        seen.add(item[1].split("\u00b7")[0].strip())
+    for brief in data.BRIEFS:
+        seen.add(brief[1].strip())
+    return seen
+
+
+def beats():
+    seen = set()
+    for item in data.CARDS:
+        parts = item[1].split("\u00b7")
+        if len(parts) > 1:
+            seen.add(parts[1].strip())
+    return seen
+
+
+def main():
+    cv = page()
+    story_y0, story_y1 = 163.0, 866.0
+    card_lines = [t for t in cv.types if story_y0 <= t[2] <= story_y1]
+    dates = sum(t[3].count("3 DECEMBER") for t in cv.types)
+    stories = len(data.CARDS) + len(data.BRIEFS)
+    reg = regions()
+    beat = beats()
+    has_exclusion = 1 if any(t[3].startswith("NOT 3 DECEMBER") for t in cv.types) else 0
+
+    # J1 — one day's news, and it names that day.  A failure here loses outright.
+    j1 = 100.0 if dates >= 3 else 0.0
+
+    # J2 — selection and breadth.
+    j2 = min(100.0, 3.2 * stories + 1.1 * len(reg) + 2.0 * len(beat)
+             + 6.0 * has_exclusion)
+
+    # J3 — it reads: how much of the story text survives a 300 px view.
+    tiny = sum(1 for t in card_lines if t[0] < 5.5)
+    long_lines = sum(1 for t in cv.types if t[0] < 9.0 and len(t[3]) > 110)
+    small_heads = sum(1 for t in card_lines if 8.0 <= t[0] < 10.0)
+    j3 = max(0.0, 100.0 - 12.0 * tiny - 3.0 * long_lines - 8.0 * small_heads)
+
+    # J4 — faithful: every card carries a source and a tag the legend explains.
+    unsourced = sum(1 for c in data.CARDS if not c[4].strip())
+    bad_tag = sum(1 for c in data.CARDS if c[5] not in TAGS)
+    j4 = max(0.0, 100.0 - 14.0 * unsourced - 8.0 * bad_tag)
+
+    # J5 — craft: nothing outside its box, and a restrained palette.
+    j5 = max(0.0, 100.0 - 10.0 * len(cv.overruns)
+             - (6.0 if len(cv.colors) > 60 else 0.0))
+
+    score = 0.35 * j2 + 0.25 * j3 + 0.20 * j4 + 0.20 * j5
+    if j1 == 0.0:
+        score = 0.0
+
+    print("stories %d | regions %d | beats %d | date mentions %d | colours %d"
+          % (stories, len(reg), len(beat), dates, len(cv.colors)))
+    print("J1 day/date      %6.1f   (needs 3+ mentions; it decides the match)"
+          % j1)
+    print("J2 breadth       %6.1f" % j2)
+    print("J3 reads         %6.1f   (tiny lines %d, long lines %d, small heads %d)"
+          % (j3, tiny, long_lines, small_heads))
+    print("J4 faithful      %6.1f   (unsourced %d, bad tags %d)"
+          % (j4, unsourced, bad_tag))
+    print("J5 craft         %6.1f   (overruns %d)" % (j5, len(cv.overruns)))
+    for kind, text, value in cv.overruns[:8]:
+        print("   overrun %-7s %-46s %s" % (kind, text, value))
+    print("MOCK SCORE       %6.1f   (target %.0f)" % (score, TARGET))
+    return 0 if score >= TARGET else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
