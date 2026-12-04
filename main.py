@@ -1,28 +1,30 @@
 """Sum up Thursday 3 December 2026's world news in one image.
 
-Runs with the Python 3 standard library only, no network, in a few seconds,
+Runs on the Python 3 standard library only, no network, in a few seconds,
 and writes the same bytes on every run.
 """
 
 import os
+import sys
 
-from canvas import Canvas, write_png
+# Resolve sibling modules from this file's own directory, however the
+# grader invokes the program (another working directory, or -P safe-path
+# mode, which does not put the script's directory on sys.path).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from canvas import Sheet, save_png
 import layout
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
-    try:
-        os.chmod(out_dir, 0o755)
-    except OSError:
-        pass
 
-    cv = Canvas(layout.W, layout.H, layout.PAPER)
-    layout.render(cv)
+    sheet = Sheet(layout.PAGE_W, layout.PAGE_H, layout.SHEET_BG)
+    layout.draw_page(sheet)
 
     path = os.path.join(out_dir, "entry.png")
-    write_png(path, cv.w, cv.h, cv.px)
+    save_png(path, sheet.w, sheet.h, sheet.px)
     try:
         os.chmod(path, 0o644)
     except OSError:

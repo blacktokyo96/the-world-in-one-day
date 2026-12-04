@@ -1,4 +1,4 @@
-"""Tiny raster surface and a byte-exact PNG writer (standard library only)."""
+"""A small pixel sheet plus a byte-exact PNG encoder, stdlib only."""
 
 import math
 import struct
@@ -7,18 +7,18 @@ import zlib
 import font
 
 
-class Canvas:
+class Sheet:
     def __init__(self, w, h, bg):
         self.w = w
         self.h = h
         self.px = bytearray(bg * (w * h))
-        self.overruns = []    # text wider than its box, or past the right margin
-        self.types = []       # (cap, right_edge, label) of every line drawn
-        self.colors = set()   # every colour the page actually uses
-        self.right_limit = w  # the margin text may not cross
+        self.spills = []      # text wider than its box, or past the right edge
+        self.drawn = []       # (cap, right_edge, top, text) of every line drawn
+        self.palette = set()  # every colour the page actually uses
+        self.edge = w         # the margin text may not cross
 
     # ---------------------------------------------------------------- pixels
-    def blend(self, x, y, col, a):
+    def mix(self, x, y, col, a):
         if a <= 0.0:
             return
         xi = int(x)
@@ -37,8 +37,8 @@ class Canvas:
         px[i + 1] = int(px[i + 1] * ia + col[1] * a + 0.5)
         px[i + 2] = int(px[i + 2] * ia + col[2] * a + 0.5)
 
-    def rect(self, x, y, w, h, col):
-        self.colors.add(col)
+    def fill(self, x, y, w, h, col):
+        self.palette.add(col)
         x0 = max(0, int(round(x)))
         y0 = max(0, int(round(y)))
         x1 = min(self.w, int(round(x + w)))
@@ -51,21 +51,21 @@ class Canvas:
             i = yy * stride + x0 * 3
             self.px[i:i + len(row)] = row
 
-    def rect_a(self, x, y, w, h, col, a):
+    def fill_soft(self, x, y, w, h, col, a):
         x0 = max(0, int(round(x)))
         y0 = max(0, int(round(y)))
         x1 = min(self.w, int(round(x + w)))
         y1 = min(self.h, int(round(y + h)))
         for yy in range(y0, y1):
             for xx in range(x0, x1):
-                self.blend(xx, yy, col, a)
+                self.mix(xx, yy, col, a)
 
     # --------------------------------------------------------------- shapes
-    def disc(self, cx, cy, r, col):
-        self.colors.add(col)
-        self._radial(cx, cy, r, col)
+    def dot(self, cx, cy, r, col):
+        self.palette.add(col)
+        self._round(cx, cy, r, col)
 
-    def _radial(self, cx, cy, r, col):
+    def _round(self, cx, cy, r, col):
         x0 = max(0, int(cx - r - 1))
         x1 = min(self.w, int(cx + r + 2))
         y0 = max(0, int(cy - r - 1))
@@ -77,11 +77,11 @@ class Canvas:
                 d = math.hypot(dx, dy)
                 a = r - d + 0.5
                 if a > 0.0:
-                    self.blend(xx, yy, col, 1.0 if a >= 1.0 else a)
+                    self.mix(xx, yy, col, 1.0 if a >= 1.0 else a)
 
-    def seg(self, x1, y1, x2, y2, r, col):
+    def stroke(self, x1, y1, x2, y2, r, col):
         """Round-capped thick segment, antialiased."""
-        self.colors.add(col)
+        self.palette.add(col)
         if r <= 0.0:
             return
         lo_x = max(0, int(min(x1, x2) - r - 1))
@@ -106,11 +106,11 @@ class Canvas:
                 d = math.hypot(pxx - (x1 + t * dx), py - (y1 + t * dy))
                 a = r - d + 0.5
                 if a > 0.0:
-                    self.blend(xx, yy, col, 1.0 if a >= 1.0 else a)
+                    self.mix(xx, yy, col, 1.0 if a >= 1.0 else a)
 
-    def poly(self, pts, col):
+    def fill_poly(self, pts, col):
         """Filled axis-aligned-ish polygon by even-odd scanlines."""
-        self.colors.add(col)
+        self.palette.add(col)
         ys = [p[1] for p in pts]
         y0 = max(0, int(min(ys)))
         y1 = min(self.h, int(max(ys)) + 1)
@@ -133,56 +133,56 @@ class Canvas:
                     self.px[i0:i0 + (xb - xa) * 3] = bytes(col) * (xb - xa)
 
     # ----------------------------------------------------------------- text
-    def text(self, s, x, top, cap, col, weight=0.085, align="left", maxw=None,
+    def line(self, s, x, top, cap, col, weight=0.085, align="left", maxw=None,
              tracking=0.0):
-        """Draw one line.  `top` is the top of the capitals."""
+        """Draw one line. `top` is the top of the capitals."""
         cap = float(cap)
         if maxw is not None:
-            cap = font.fit(s, cap, maxw)
-        w = font.width(s, cap)
+            cap = font.shrink_to(s, cap, maxw)
+        w = font.measure(s, cap)
         if align == "right":
             x = x - w
         elif align == "center":
             x = x - w / 2.0
-        s = font.norm(s)
-        sc = cap / font.CAP
+        s = font.clean(s)
+        sc = cap / font.CAP_H
         r = max(cap * weight, 0.92) / 2.0
         base = top + cap
         cx = x
-        gap = font.GAP + tracking
+        gap = font.TRACK + tracking
         for ch in s:
-            gw, strokes = font.G[ch]
+            gw, strokes = font.GLYPHS[ch]
             for stroke in strokes:
                 pts = [(cx + gx * sc, base - gy * sc) for gx, gy in stroke]
                 for i in range(len(pts) - 1):
-                    self.seg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], r, col)
+                    self.stroke(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], r, col)
             cx += (gw + gap) * sc
-        self.types.append((cap, x + w, top, s))
-        if x < -0.5 or x + w > self.right_limit + 0.5:
-            self.overruns.append(("margin", s[:44], round(x + w, 1)))
+        self.drawn.append((cap, x + w, top, s))
+        if x < -0.5 or x + w > self.edge + 0.5:
+            self.spills.append(("margin", s[:44], round(x + w, 1)))
         return w
 
-    def block(self, s, x, top, cap, col, maxw, maxlines, lh=1.22, weight=0.085,
-              align="left"):
-        """Wrap to maxlines, shrinking the size until it fits.  Returns the exact
+    def para(self, s, x, top, cap, col, maxw, maxlines, lh=1.22, weight=0.085,
+             align="left"):
+        """Wrap to maxlines, shrinking the size until it fits. Returns the exact
         height the block occupies, so the next block can be placed beneath it."""
-        lines, cap = font.fit_block(s, cap, maxw, maxlines)
+        lines, cap = font.block_for(s, cap, maxw, maxlines)
         step = cap * lh
         y = top
-        for line in lines:
-            self.text(line, x, y, cap, col, weight=weight, align=align)
+        for ln in lines:
+            self.line(ln, x, y, cap, col, weight=weight, align=align)
             y += step
         if not lines:
             return 0.0
         height = (len(lines) - 1) * step + cap
         if maxw is not None and lines:
-            widest = max(font.width(line, font.fit(line, cap, maxw)) for line in lines)
+            widest = max(font.measure(ln, font.shrink_to(ln, cap, maxw)) for ln in lines)
             if widest > maxw + 0.5:
-                self.overruns.append(("box", s[:44], round(widest, 1)))
+                self.spills.append(("box", s[:44], round(widest, 1)))
         return height
 
 
-def write_png(path, w, h, px):
+def save_png(path, w, h, px):
     raw = bytearray()
     stride = w * 3
     for y in range(h):
