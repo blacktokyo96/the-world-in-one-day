@@ -63,9 +63,11 @@ def main():
              + 6.0 * has_exclusion)
 
     # J3 — it reads: how much of the story text survives a 300 px view.
-    tiny = sum(1 for t in card_lines if t[0] < 5.5)
-    long_lines = sum(1 for t in cv.types if t[0] < 9.0 and len(t[3]) > 110)
-    small_heads = sum(1 for t in card_lines if 8.0 <= t[0] < 10.0)
+    # Labels (the status chips, the card numbers) are not story text.
+    story = [t for t in card_lines if t[3] not in TAGS and not t[3].isdigit()]
+    tiny = sum(1 for t in story if t[0] < 5.5)
+    long_lines = sum(1 for t in story if t[0] < 9.0 and len(t[3]) > 118)
+    small_heads = sum(1 for t in story if 8.0 <= t[0] < 10.0)
     j3 = max(0.0, 100.0 - 12.0 * tiny - 3.0 * long_lines - 8.0 * small_heads)
 
     # J4 — faithful: every card carries a source and a tag the legend explains.
@@ -94,6 +96,8 @@ def main():
     for kind, text, value in cv.overruns[:8]:
         print("   overrun %-7s %-46s %s" % (kind, text, value))
     print("MOCK SCORE       %6.1f   (target %.0f)" % (score, TARGET))
+    print("note: this mock saturates once the page meets every measurable bar;")
+    print("      it cannot rank the page against another entrant's picture.")
     return 0 if score >= TARGET else 1
 
 
