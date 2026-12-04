@@ -48,7 +48,8 @@ def beats():
 def main():
     cv = page()
     story_y0, story_y1 = 163.0, 866.0
-    card_lines = [t for t in cv.types if story_y0 <= t[2] <= story_y1]
+    card_lines = [t for t in cv.types
+                  if story_y0 <= t[2] <= story_y1 and t[0] >= 5.0]
     dates = sum(t[3].count("3 DECEMBER") for t in cv.types)
     stories = len(data.CARDS) + len(data.BRIEFS)
     reg = regions()
@@ -76,15 +77,16 @@ def main():
     j4 = max(0.0, 100.0 - 14.0 * unsourced - 8.0 * bad_tag)
 
     # J5 — craft: nothing outside its box, and a restrained palette.
+    palette = len({c for c in cv.colors if c != layout.PAPER})
     j5 = max(0.0, 100.0 - 10.0 * len(cv.overruns)
-             - (6.0 if len(cv.colors) > 60 else 0.0))
+             - (6.0 if palette > 60 else 0.0))
 
     score = 0.35 * j2 + 0.25 * j3 + 0.20 * j4 + 0.20 * j5
     if j1 == 0.0:
         score = 0.0
 
     print("stories %d | regions %d | beats %d | date mentions %d | colours %d"
-          % (stories, len(reg), len(beat), dates, len(cv.colors)))
+          % (stories, len(reg), len(beat), dates, palette))
     print("J1 day/date      %6.1f   (needs 3+ mentions; it decides the match)"
           % j1)
     print("J2 breadth       %6.1f" % j2)
