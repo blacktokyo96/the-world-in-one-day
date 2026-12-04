@@ -1,13 +1,17 @@
-"""The edition's data: every claim below is sourced in SOURCES.md."""
+"""The edition: every story, number, source and tag on the page.
+
+The wording of every claim is fixed here and sourced in SOURCES.md.
+Records are plain tuples. A card is (number, kicker, headline, deck,
+sources, tag, scene kind); a brief is (number, region, line, source).
+"""
 
 DAY = "Thursday 3 December 2026"
 STAMP = "3 DECEMBER 2026"
-
-BANNER_L = "THE WORLD IN ONE DAY"
-BANNER_R = "32 STORIES · 12 REGIONS · SOURCED ON EVERY STORY · TIMES UTC"
-
-SUBHEAD = ("25 killed in Ukraine · Kim leaves China by train · 224 feared dead "
-           "off Mauritania · November past 2°C · Clipper passes Earth tonight")
+MAST_L = "THE WORLD IN ONE DAY"
+MAST_R = "32 STORIES · 12 REGIONS · SOURCED ON EVERY STORY · TIMES UTC"
+DECK = ("25 killed in Ukraine · Kim leaves China by train · "
+        "224 feared dead off Mauritania · November past 2°C · "
+        "Clipper passes Earth tonight")
 
 FIGURES = [
     ("25", "KILLED ACROSS UKRAINE, WEDNESDAY AND THURSDAY"),
@@ -18,24 +22,70 @@ FIGURES = [
     ("$95.53", "BRENT, UP A THIRD DAY ON HORMUZ RISK"),
 ]
 
-# number, kicker, headline, deck, source, tag, illustration
-FEATURES = [
-    (1, "EUROPE · WAR", "Ukraine counts 25 dead after a day of strikes", "Ten killed in Kyiv, six at a Kharkiv bus stop, and four more in a daytime strike on an Obolon mall.", "BBC · REUTERS", "CONFIRMED", "war"),
-    (2, "WORLD · CLIMATE", "November is the first month above 2°C", "Copernicus puts November 2.05°C over 1850-1900, past the 1.78°C record, with a 2.24°C day on 23 November.", "AFP · COPERNICUS", "OFFICIAL", "chart"),
-    (3, "EAST ASIA · DIPLOMACY", "Kim ends his China visit and heads home", "His first state visit in 44 years and seventh China trip, after two days of talks with Xi and a tour of Tianjin.", "YONHAP · NIS", "REPORTED", "train"),
-    (4, "AFRICA · MIGRATION", "Up to 224 feared dead off Mauritania", "A boat that left Senegal on 19 November with about 395 aboard ran aground; 171 survived.", "BBC · IOM", "REPORTED", "boat"),
-    (5, "MIDDLE EAST · SECURITY", "Houthi missile debris hits a Riyadh tower", "Air defences intercepted the cruise missile at 01:59; debris injured two Saudis and two Egyptians.", "SPA · ARAB NEWS", "CONFIRMED", "tower"),
-    (6, "UNITED STATES · TECH", "Nvidia's Huang faces 12 hours of questions", "Senators asked how AI chips reached China; he said he never told Washington of his sister's work there.", "CBS · AL JAZEERA", "REPORTED", "senate"),
-    (7, "MIDDLE EAST · ENERGY", "Iran vows to break the US naval blockade", "Its navy chief promised a crushing response, and the foreign ministry cited Article 51 of the UN Charter.", "GUARDIAN · TOI", "CLAIM", "tanker"),
-    (8, "VATICAN · WEST BANK", "Pope condemns the West Bank church attacks", "Leo called the arson at Taybeh 'racist and anti-Christian' after Israeli settlers burned the church.", "AP · TEMPO", "CONFIRMED", "church"),
-    (9, "AMERICAS · SECURITY", "Salvadoran troops move on Haiti's gangs", "Haiti deployed them in Carrefour, near Port-au-Prince, to retake ground the gangs hold.", "FRANCE 24", "REPORTED", "helmet"),
-    (10, "SPACE · SCIENCE", "Europa Clipper skims past Earth tonight", "It passed about 3,200 km over the Atlantic with all nine instruments on, bound for Jupiter in 2030.", "NASA · AFP", "SCHEDULED", "planet"),
-    (11, "AFRICA · HUNGER", "The UN warns famine risk is rising", "19 million people in Sudan face acute hunger, and Guterres sought another $2.8 billion.", "UN · AL JAZEERA", "OFFICIAL", "hunger"),
-    (12, "ASIA · SECURITY", "Japan rejects China's East China Sea claims", "Beijing flew what it called combat-readiness patrols near the Senkakus; Tokyo did not comment.", "SCMP · REUTERS", "REPORTED", "jets"),
+CARDS = [
+    (1, "EUROPE · WAR",
+     "Ukraine counts 25 dead after a day of strikes",
+     "Ten killed in Kyiv, six at a Kharkiv bus stop, and four more in a "
+     "daytime strike on an Obolon mall.",
+     "BBC · REUTERS", "CONFIRMED", "war"),
+    (2, "WORLD · CLIMATE",
+     "November is the first month above 2°C",
+     "Copernicus puts November 2.05°C over 1850-1900, past the 1.78°C "
+     "record, with a 2.24°C day on 23 November.",
+     "AFP · COPERNICUS", "OFFICIAL", "chart"),
+    (3, "EAST ASIA · DIPLOMACY",
+     "Kim ends his China visit and heads home",
+     "His first state visit in 44 years and seventh China trip, after "
+     "two days of talks with Xi and a tour of Tianjin.",
+     "YONHAP · NIS", "REPORTED", "train"),
+    (4, "AFRICA · MIGRATION",
+     "Up to 224 feared dead off Mauritania",
+     "A boat that left Senegal on 19 November with about 395 aboard ran "
+     "aground; 171 survived.",
+     "BBC · IOM", "REPORTED", "boat"),
+    (5, "MIDDLE EAST · SECURITY",
+     "Houthi missile debris hits a Riyadh tower",
+     "Air defences intercepted the cruise missile at 01:59; debris "
+     "injured two Saudis and two Egyptians.",
+     "SPA · ARAB NEWS", "CONFIRMED", "tower"),
+    (6, "UNITED STATES · TECH",
+     "Nvidia's Huang faces 12 hours of questions",
+     "Senators asked how AI chips reached China; he said he never told "
+     "Washington of his sister's work there.",
+     "CBS · AL JAZEERA", "REPORTED", "senate"),
+    (7, "MIDDLE EAST · ENERGY",
+     "Iran vows to break the US naval blockade",
+     "Its navy chief promised a crushing response, and the foreign "
+     "ministry cited Article 51 of the UN Charter.",
+     "GUARDIAN · TOI", "CLAIM", "tanker"),
+    (8, "VATICAN · WEST BANK",
+     "Pope condemns the West Bank church attacks",
+     "Leo called the arson at Taybeh 'racist and anti-Christian' after "
+     "Israeli settlers burned the church.",
+     "AP · TEMPO", "CONFIRMED", "church"),
+    (9, "AMERICAS · SECURITY",
+     "Salvadoran troops move on Haiti's gangs",
+     "Haiti deployed them in Carrefour, near Port-au-Prince, to retake "
+     "ground the gangs hold.",
+     "FRANCE 24", "REPORTED", "helmet"),
+    (10, "SPACE · SCIENCE",
+     "Europa Clipper skims past Earth tonight",
+     "It passed about 3,200 km over the Atlantic with all nine "
+     "instruments on, bound for Jupiter in 2030.",
+     "NASA · AFP", "SCHEDULED", "planet"),
+    (11, "AFRICA · HUNGER",
+     "The UN warns famine risk is rising",
+     "19 million people in Sudan face acute hunger, and Guterres sought "
+     "another $2.8 billion.",
+     "UN · AL JAZEERA", "OFFICIAL", "hunger"),
+    (12, "ASIA · SECURITY",
+     "Japan rejects China's East China Sea claims",
+     "Beijing flew what it called combat-readiness patrols near the "
+     "Senkakus; Tokyo did not comment.",
+     "SCMP · REUTERS", "REPORTED", "jets"),
 ]
 
-# number, region, one-line brief, source
-SHORTS = [
+BRIEFS = [
     (13, "NORTH AMERICA", "Senate passes the Epstein files bill", "NBC"),
     (14, "EUROPE", "Russia says it downed 918 Ukrainian drones", "REUTERS"),
     (15, "EAST ASIA", "Kim Keon Hee's 5-year term upheld", "YONHAP"),
@@ -59,13 +109,13 @@ SHORTS = [
 ]
 
 LEFT_HEAD = "NOT 3 DECEMBER, LEFT OUT"
-LEFT_OUT = ("Buffett (95) and Michael Caine (89) died 1 Dec · Estonia shut its Narva "
-            "crossing 1 Dec · Kim reached Beijing 1 Dec · the US House passed the "
-            "Epstein bill 2 Dec · the UN's Lebanon war-crimes report came out 1 Dec "
-            "· China's space-weapon test was fired in October")
-
-FOOT_NOTE = ("Every story happened or was first reported on Thursday 3 December 2026, in some "
-             "time zone. Scenes are drawn, not photographs.")
-
+LEFT_BODY = ("Buffett (95) and Michael Caine (89) died 1 Dec · Estonia shut "
+             "its Narva crossing 1 Dec · Kim reached Beijing 1 Dec · the US "
+             "House passed the Epstein bill 2 Dec · the UN's Lebanon "
+             "war-crimes report came out 1 Dec · China's space-weapon test "
+             "was fired in October")
+NOTE = ("Every story happened or was first reported on Thursday 3 December "
+        "2026, in some time zone. Scenes are drawn, not photographs.")
 KEY = ("CONFIRMED two or more outlets · REPORTED one outlet · OFFICIAL an "
-       "agency's own release · CLAIM one side's account · SCHEDULED due that day")
+       "agency's own release · CLAIM one side's account · SCHEDULED due "
+       "that day")

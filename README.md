@@ -38,7 +38,7 @@ python3 check.py     # runs twice, compares bytes, prints size and dimensions
 
 | File | What it does |
 | --- | --- |
-| `main.py` | entrypoint: finds its own directory, renders, writes the PNG |
+| `main.py` | entrypoint: renders the page, writes the PNG |
 | `layout.py` | page layout, the twelve card scenes, the strips |
 | `data.py` | the edition: every story, number, source and tag |
 | `canvas.py` | pixel surface, antialiased strokes and discs, PNG writer |

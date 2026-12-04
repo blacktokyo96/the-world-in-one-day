@@ -1,4 +1,10 @@
-"""A small pixel sheet plus a byte-exact PNG encoder, stdlib only."""
+"""The pixel sheet and the PNG writer.
+
+One class holds a 1024 by 1024 RGB image as a flat bytearray and offers
+the drawing primitives the layout needs: rectangles, discs, thick
+segments, polygons and stroke text. The PNG writer emits filter-0
+scanlines compressed at zlib level 9. Standard library only.
+"""
 
 import math
 import struct
@@ -7,196 +13,195 @@ import zlib
 import font
 
 
-class Sheet:
-    def __init__(self, w, h, bg):
-        self.w = w
-        self.h = h
-        self.px = bytearray(bg * (w * h))
-        self.spills = []      # text wider than its box, or past the right edge
-        self.drawn = []       # (cap, right_edge, top, text) of every line drawn
-        self.palette = set()  # every colour the page actually uses
-        self.edge = w         # the margin text may not cross
+def _chunk(tag, data):
+    body = tag + data
+    return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
 
-    # ---------------------------------------------------------------- pixels
-    def mix(self, x, y, col, a):
-        if a <= 0.0:
+
+def save_png(path, width, height, pixels):
+    """Write an RGB PNG (8-bit, colour type 2) to path."""
+    raw = bytearray()
+    stride = width * 3
+    for row in range(height):
+        raw.append(0)
+        raw += pixels[row * stride:(row + 1) * stride]
+    out = bytearray(b"\x89PNG\r\n\x1a\n")
+    out += _chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    out += _chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+    out += _chunk(b"IEND", b"")
+    with open(path, "wb") as fh:
+        fh.write(bytes(out))
+
+
+class Page:
+    """A sheet of pixels with overrun and drawn-line records."""
+
+    def __init__(self, width, height, background):
+        self.width = width
+        self.height = height
+        self.px = bytearray(background) * (width * height)
+        self.spills = []
+        self.drawn = []
+        self.palette = set()
+        self.limit = width
+
+    def blend(self, x, y, colour, alpha):
+        """Blend one pixel toward colour by alpha (0..1)."""
+        if alpha <= 0:
             return
         xi = int(x)
         yi = int(y)
-        if xi < 0 or yi < 0 or xi >= self.w or yi >= self.h:
+        if xi < 0 or xi >= self.width or yi < 0 or yi >= self.height:
             return
-        i = (yi * self.w + xi) * 3
-        px = self.px
-        if a >= 1.0:
-            px[i] = col[0]
-            px[i + 1] = col[1]
-            px[i + 2] = col[2]
+        i = (yi * self.width + xi) * 3
+        if alpha >= 1:
+            self.px[i] = colour[0]
+            self.px[i + 1] = colour[1]
+            self.px[i + 2] = colour[2]
             return
-        ia = 1.0 - a
-        px[i] = int(px[i] * ia + col[0] * a + 0.5)
-        px[i + 1] = int(px[i + 1] * ia + col[1] * a + 0.5)
-        px[i + 2] = int(px[i + 2] * ia + col[2] * a + 0.5)
+        keep = 1.0 - alpha
+        self.px[i] = int(self.px[i] * keep + colour[0] * alpha + 0.5)
+        self.px[i + 1] = int(self.px[i + 1] * keep + colour[1] * alpha + 0.5)
+        self.px[i + 2] = int(self.px[i + 2] * keep + colour[2] * alpha + 0.5)
 
-    def fill(self, x, y, w, h, col):
-        self.palette.add(col)
-        x0 = max(0, int(round(x)))
-        y0 = max(0, int(round(y)))
-        x1 = min(self.w, int(round(x + w)))
-        y1 = min(self.h, int(round(y + h)))
-        if x1 <= x0:
+    def rect(self, x, y, w, h, colour):
+        """Fill a rectangle, clamped to the sheet."""
+        self.palette.add(colour)
+        x0 = max(0, round(x))
+        y0 = max(0, round(y))
+        x1 = min(self.width, round(x + w))
+        y1 = min(self.height, round(y + h))
+        if x1 <= x0 or y1 <= y0:
             return
-        row = bytes(col) * (x1 - x0)
-        stride = self.w * 3
+        row = bytes(colour) * (x1 - x0)
         for yy in range(y0, y1):
-            i = yy * stride + x0 * 3
-            self.px[i:i + len(row)] = row
+            start = (yy * self.width + x0) * 3
+            self.px[start:start + len(row)] = row
 
-    def fill_soft(self, x, y, w, h, col, a):
-        x0 = max(0, int(round(x)))
-        y0 = max(0, int(round(y)))
-        x1 = min(self.w, int(round(x + w)))
-        y1 = min(self.h, int(round(y + h)))
+    def rect_soft(self, x, y, w, h, colour, alpha):
+        """Blend a rectangle toward a colour; does not record the colour."""
+        x0 = max(0, round(x))
+        y0 = max(0, round(y))
+        x1 = min(self.width, round(x + w))
+        y1 = min(self.height, round(y + h))
         for yy in range(y0, y1):
             for xx in range(x0, x1):
-                self.mix(xx, yy, col, a)
+                self.blend(xx, yy, colour, alpha)
 
-    # --------------------------------------------------------------- shapes
-    def dot(self, cx, cy, r, col):
-        self.palette.add(col)
-        self._round(cx, cy, r, col)
-
-    def _round(self, cx, cy, r, col):
-        x0 = max(0, int(cx - r - 1))
-        x1 = min(self.w, int(cx + r + 2))
-        y0 = max(0, int(cy - r - 1))
-        y1 = min(self.h, int(cy + r + 2))
-        for yy in range(y0, y1):
-            dy = yy + 0.5 - cy
-            for xx in range(x0, x1):
-                dx = xx + 0.5 - cx
-                d = math.hypot(dx, dy)
+    def disc(self, cx, cy, r, colour):
+        """A filled disc with a half-pixel soft edge."""
+        self.palette.add(colour)
+        x0 = int(math.floor(cx - r - 1))
+        x1 = int(math.floor(cx + r + 2))
+        y0 = int(math.floor(cy - r - 1))
+        y1 = int(math.floor(cy + r + 2))
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1):
+                d = math.hypot(xx + 0.5 - cx, yy + 0.5 - cy)
                 a = r - d + 0.5
-                if a > 0.0:
-                    self.mix(xx, yy, col, 1.0 if a >= 1.0 else a)
+                if a > 0:
+                    self.blend(xx, yy, colour, min(a, 1.0))
 
-    def stroke(self, x1, y1, x2, y2, r, col):
-        """Round-capped thick segment, antialiased."""
-        self.palette.add(col)
-        if r <= 0.0:
+    def segment(self, x1, y1, x2, y2, r, colour):
+        """A round-capped thick segment, antialiased."""
+        self.palette.add(colour)
+        if r <= 0:
             return
-        lo_x = max(0, int(min(x1, x2) - r - 1))
-        hi_x = min(self.w, int(max(x1, x2) + r + 2))
-        lo_y = max(0, int(min(y1, y2) - r - 1))
-        hi_y = min(self.h, int(max(y1, y2) + r + 2))
+        lo_x = int(math.floor(min(x1, x2) - r - 1))
+        hi_x = int(math.floor(max(x1, x2) + r + 2))
+        lo_y = int(math.floor(min(y1, y2) - r - 1))
+        hi_y = int(math.floor(max(y1, y2) + r + 2))
         dx = x2 - x1
         dy = y2 - y1
-        ll = dx * dx + dy * dy
-        for yy in range(lo_y, hi_y):
-            py = yy + 0.5
-            for xx in range(lo_x, hi_x):
-                pxx = xx + 0.5
-                if ll <= 1e-9:
+        denom = dx * dx + dy * dy
+        for yy in range(lo_y, hi_y + 1):
+            for xx in range(lo_x, hi_x + 1):
+                px = xx + 0.5
+                py = yy + 0.5
+                if denom == 0:
                     t = 0.0
                 else:
-                    t = ((pxx - x1) * dx + (py - y1) * dy) / ll
+                    t = ((px - x1) * dx + (py - y1) * dy) / denom
                     if t < 0.0:
                         t = 0.0
                     elif t > 1.0:
                         t = 1.0
-                d = math.hypot(pxx - (x1 + t * dx), py - (y1 + t * dy))
+                nx = x1 + t * dx
+                ny = y1 + t * dy
+                d = math.hypot(px - nx, py - ny)
                 a = r - d + 0.5
-                if a > 0.0:
-                    self.mix(xx, yy, col, 1.0 if a >= 1.0 else a)
+                if a > 0:
+                    self.blend(xx, yy, colour, min(a, 1.0))
 
-    def fill_poly(self, pts, col):
-        """Filled axis-aligned-ish polygon by even-odd scanlines."""
-        self.palette.add(col)
-        ys = [p[1] for p in pts]
-        y0 = max(0, int(min(ys)))
-        y1 = min(self.h, int(max(ys)) + 1)
-        n = len(pts)
-        for yy in range(y0, y1):
+    def polygon(self, points, colour):
+        """Even-odd scanline fill of a polygon."""
+        self.palette.add(colour)
+        ys = [p[1] for p in points]
+        y0 = int(min(ys))
+        y1 = int(max(ys))
+        n = len(points)
+        for yy in range(y0, y1 + 1):
             sy = yy + 0.5
-            xs = []
-            for i in range(n):
-                ax, ay = pts[i]
-                bx, by = pts[(i + 1) % n]
+            crossings = []
+            for k in range(n):
+                ax, ay = points[k]
+                bx, by = points[(k + 1) % n]
                 if (ay <= sy < by) or (by <= sy < ay):
-                    xs.append(ax + (sy - ay) * (bx - ax) / (by - ay))
-            xs.sort()
-            for i in range(0, len(xs) - 1, 2):
-                xa = max(0, int(round(xs[i])))
-                xb = min(self.w, int(round(xs[i + 1])))
-                if xb > xa:
-                    stride = self.w * 3
-                    i0 = yy * stride + xa * 3
-                    self.px[i0:i0 + (xb - xa) * 3] = bytes(col) * (xb - xa)
+                    crossings.append(ax + (sy - ay) * (bx - ax) / (by - ay))
+            crossings.sort()
+            for k in range(0, len(crossings) - 1, 2):
+                x0 = max(0, round(crossings[k]))
+                x1 = min(self.width, round(crossings[k + 1]))
+                if x1 <= x0:
+                    continue
+                row = bytes(colour) * (x1 - x0)
+                start = (yy * self.width + x0) * 3
+                self.px[start:start + len(row)] = row
 
-    # ----------------------------------------------------------------- text
-    def line(self, s, x, top, cap, col, weight=0.085, align="left", maxw=None,
-             tracking=0.0):
-        """Draw one line. `top` is the top of the capitals."""
-        cap = float(cap)
+    def write_line(self, text, x, top, cap, colour, weight=0.085,
+                   align="left", maxw=None, tracking=0.0):
+        """Draw one line of stroke text; top is the top of the capitals."""
         if maxw is not None:
-            cap = font.shrink_to(s, cap, maxw)
-        w = font.measure(s, cap)
+            cap = font.shrink_to_fit(text, cap, maxw)
+        w = font.text_width(text, cap)
         if align == "right":
-            x = x - w
+            x -= w
         elif align == "center":
-            x = x - w / 2.0
-        s = font.clean(s)
-        sc = cap / font.CAP_H
-        r = max(cap * weight, 0.92) / 2.0
+            x -= w / 2.0
+        cleaned = font.clean_text(text)
+        scale = cap / font.CAP_H
+        radius = max(cap * weight, 0.92) / 2.0
         base = top + cap
         cx = x
-        gap = font.TRACK + tracking
-        for ch in s:
-            gw, strokes = font.GLYPHS[ch]
-            for stroke in strokes:
-                pts = [(cx + gx * sc, base - gy * sc) for gx, gy in stroke]
-                for i in range(len(pts) - 1):
-                    self.stroke(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], r, col)
-            cx += (gw + gap) * sc
-        self.drawn.append((cap, x + w, top, s))
-        if x < -0.5 or x + w > self.edge + 0.5:
-            self.spills.append(("margin", s[:44], round(x + w, 1)))
+        for ch in cleaned:
+            adv, strokes = font.GLYPHS[ch]
+            for poly in strokes:
+                for k in range(len(poly) - 1):
+                    ax, ay = poly[k]
+                    bx, by = poly[k + 1]
+                    self.segment(cx + ax * scale, base - ay * scale,
+                                 cx + bx * scale, base - by * scale,
+                                 radius, colour)
+            cx += (adv + font.TRACK + tracking) * scale
+        self.drawn.append((cap, x + w, top, cleaned))
+        if x < -0.5 or x + w > self.limit + 0.5:
+            self.spills.append(("margin", cleaned[:44], round(x + w, 1)))
         return w
 
-    def para(self, s, x, top, cap, col, maxw, maxlines, lh=1.22, weight=0.085,
-             align="left"):
-        """Wrap to maxlines, shrinking the size until it fits. Returns the exact
-        height the block occupies, so the next block can be placed beneath it."""
-        lines, cap = font.block_for(s, cap, maxw, maxlines)
-        step = cap * lh
+    def write_para(self, text, x, top, cap, colour, maxw, maxlines,
+                   lh=1.22, weight=0.085, align="left"):
+        """Draw a wrapped paragraph; return its height in pixels."""
+        lines, fitted = font.fit_block(text, cap, maxw, maxlines)
+        step = fitted * lh
         y = top
-        for ln in lines:
-            self.line(ln, x, y, cap, col, weight=weight, align=align)
+        for line in lines:
+            self.write_line(line, x, y, fitted, colour,
+                            weight=weight, align=align)
             y += step
+        if maxw is not None and lines:
+            widest = max(font.text_width(line, fitted) for line in lines)
+            if widest > maxw + 0.5:
+                self.spills.append(("box", text[:44], round(widest, 1)))
         if not lines:
             return 0.0
-        height = (len(lines) - 1) * step + cap
-        if maxw is not None and lines:
-            widest = max(font.measure(ln, font.shrink_to(ln, cap, maxw)) for ln in lines)
-            if widest > maxw + 0.5:
-                self.spills.append(("box", s[:44], round(widest, 1)))
-        return height
-
-
-def save_png(path, w, h, px):
-    raw = bytearray()
-    stride = w * 3
-    for y in range(h):
-        raw.append(0)
-        raw += px[y * stride:(y + 1) * stride]
-
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data
-                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-    body = (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", ihdr)
-            + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-            + chunk(b"IEND", b""))
-    with open(path, "wb") as fh:
-        fh.write(body)
+        return (len(lines) - 1) * step + fitted
