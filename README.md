@@ -40,6 +40,7 @@ python3 check.py     # runs twice, compares bytes, prints size and dimensions
 | `canvas.py` | pixel surface, antialiased strokes and discs, PNG writer |
 | `font.py` | a vector stroke font drawn from line segments, so text scales cleanly |
 | `check.py` | offline reproduction and gate check |
+| `judge.py` | a mock of the bounty's judge: scores the page on the same five criteria |
 
 ## Sources
 
