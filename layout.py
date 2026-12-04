@@ -231,9 +231,10 @@ def briefs(cv, y):
 
     cap = brief_cap()
     src_cap = cap * 0.84
-    rows = 5
-    step = 9.6
-    top = y + 14.5
+    rows = 7                      # three columns of seven: 21 slots
+    step = 8.6
+    top = y + 13.5
+    assert len(data.BRIEFS) <= 3 * rows, "brief list overflows its three columns"
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
         c = i // rows
         r = i % rows
