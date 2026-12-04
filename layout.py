@@ -235,14 +235,17 @@ def briefs(cv, y):
     step = 8.6
     top = y + 13.5
     assert len(data.BRIEFS) <= 3 * rows, "brief list overflows its three columns"
+    # Columns share the full width: each one is a third of CW, with a gutter.
+    col_w = (CW - 2 * GUT) / 3.0
     for i, (num, _region, line, src) in enumerate(data.BRIEFS):
         c = i // rows
         r = i % rows
-        x = M + c * (COL + GUT) + 1
+        x = M + c * (col_w + GUT)
         ry = top + r * step
         cv.text(str(num), x, ry + 0.3, cap * 0.92, RED, weight=0.10)
-        cv.text(src, x + COL - 2, ry + 0.6, src_cap, GREY, align="right", weight=0.08)
-        inner = COL - 18 - font.width(src, src_cap) - 5
+        src_w = font.width(src, src_cap)
+        cv.text(src, x + col_w - src_w, ry + 0.6, src_cap, GREY, weight=0.08)
+        inner = col_w - 14 - src_w - 6
         cv.text(line, x + 13, ry, cap, INK, maxw=inner, weight=0.08)
 
 
