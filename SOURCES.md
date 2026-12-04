@@ -61,17 +61,6 @@ line says otherwise. Outlets in bold were read for the card, the others corrobor
 | 3,915 declared dead in Nepal | DPA |
 | Brent $95.53 | Reuters |
 
-## The timeline
-
-| Step | Source |
-| --- | --- |
-| Russia says 918 drones downed overnight | Reuters |
-| 01:59 debris hits a Riyadh tower | SPA |
-| Morning: Kim Keon Hee's term upheld | Yonhap |
-| Daytime: Obolon mall strike kills 4 | Reuters, 112.ua |
-| Afternoon: Salvadoran troops deploy | France 24 |
-| 20:14 Europa Clipper passes Earth | NASA |
-
 ## Left out, and why
 
 Buffett and Michael Caine died 1 December · Estonia shut the Narva crossing 1 December ·

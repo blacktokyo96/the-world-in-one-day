@@ -201,7 +201,7 @@ def card(cv, x, y, w, h, item):
     cv.text(kicker, tx, y + 60, 6.2, RED, weight=0.10, maxw=tw)
     yy = y + 69.0
     yy += cv.block(headline, tx, yy, 12.6, INK, tw, 3, lh=1.34, weight=0.095) + 3.0
-    cv.block(deck, tx, yy, 6.8, DIM, tw, 3, lh=1.36, weight=0.08)
+    cv.block(deck, tx, yy, 7.2, DIM, tw, 3, lh=1.34, weight=0.08)
 
     # The source line and the status chip are pinned to the foot of the card.
     chip_w = font.width(tag, 4.9) + 7.0
@@ -213,7 +213,7 @@ def card(cv, x, y, w, h, item):
 
 def brief_cap():
     """One size for every brief line, so the columns stay even."""
-    cap = 5.4
+    cap = 5.8
     for _num, _region, line, src in data.BRIEFS:
         avail = COL - 18 - font.width(src, cap * 0.84) - 5
         cap = min(cap, font.fit(line, cap, avail))
@@ -232,7 +232,7 @@ def briefs(cv, y):
     cap = brief_cap()
     src_cap = cap * 0.84
     rows = 7                      # three columns of seven: 21 slots
-    step = 8.6
+    step = 9.0
     top = y + 13.5
     assert len(data.BRIEFS) <= 3 * rows, "brief list overflows its three columns"
     # Columns share the full width: each one is a third of CW, with a gutter.

@@ -108,16 +108,6 @@ BRIEFS = [
     (32, "MIDDLE EAST", "Syria navy chief killed in exercise", "GULF NEWS"),
 ]
 
-# time, label, two lines
-TIMELINE = [
-    ("OVERNIGHT", "RUSSIA SAYS", "918 UKRAINIAN DRONES DOWNED"),
-    ("01:59", "RIYADH", "DEBRIS HITS AN OFFICE TOWER"),
-    ("MORNING", "SEOUL", "KIM KEON HEE TERM UPHELD"),
-    ("DAYTIME", "KYIV", "OBOLON MALL STRIKE KILLS 4"),
-    ("AFTERNOON", "PORT-AU-PRINCE", "SALVADORAN TROOPS DEPLOY"),
-    ("20:14", "ATLANTIC", "EUROPA CLIPPER PASSES EARTH"),
-]
-
 EXCLUDED_HEAD = "NOT 3 DECEMBER, LEFT OUT"
 EXCLUDED = ("Buffett (95) and Michael Caine (89) died 1 Dec \u00b7 Estonia shut its Narva "
             "crossing 1 Dec \u00b7 Kim reached Beijing 1 Dec \u00b7 the US House passed the "

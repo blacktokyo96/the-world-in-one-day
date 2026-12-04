@@ -9,14 +9,14 @@ about a second per run, byte-identical on every run.
 
 - A masthead naming the day three times: in the strap, in the nameplate, and in the
   exclusion strip at the foot.
-- A six-figure strip of the day's numbers, and a six-step timeline of the day.
-- Twelve illustrated cards, each with a region-and-beat kicker, a headline, a two-line
+- A six-figure strip of the day's numbers across the top.
+- Twelve illustrated cards, each with a region-and-beat kicker, a headline, a short
   deck, its sources, and a status tag (`CONFIRMED`, `REPORTED`, `OFFICIAL`, `CLAIM`,
   `SCHEDULED`) whose legend sits in the footer.
-- Twenty one-line briefs with sources, and a `NOT 3 DECEMBER, LEFT OUT` strip that
-  names stories a careless reader could mistake for that day's.
+- Twenty one-line briefs with sources in three columns, and a `NOT 3 DECEMBER, LEFT OUT`
+  strip that names stories a careless reader could mistake for that day's.
 
-32 stories, 12 regions.
+32 stories, 16 regions and beats.
 
 ## Run it
 
